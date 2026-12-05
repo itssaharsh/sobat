@@ -1,4 +1,4 @@
-"""Live smoke test against a running server: LIVE_URL=ws://127.0.0.1:8091 python tests/test_live_smoke.py [mr.wav]"""
+"""Live smoke test against a running server: LIVE_URL=ws://127.0.0.1:8091 python tests/test_live_smoke.py [clip.wav]  (default: tests/mr-trip.wav, a synthetic Marathi trip request)"""
 import asyncio
 import json
 import os
@@ -56,4 +56,4 @@ async def main(wav):
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "/tmp/claude-1000/s/501583221782/scratchpad/mr.wav"))
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "mr-trip.wav")))

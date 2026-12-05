@@ -47,6 +47,15 @@ function setStation(name) {
   delete line.dataset.route; line.querySelectorAll('.st').forEach(li => li.classList.remove('lit', 'end'));
   markCurrent();
 }
+// nearest station from the phone's location (the Pink Line is elevated, so GPS works on the platform)
+function locate(quiet) {
+  navigator.geolocation?.getCurrentPosition(p => {
+    const { latitude: la, longitude: lo } = p.coords, k = Math.cos(la * Math.PI / 180);
+    const near = STATIONS.reduce((b, s) => { const d = (s.lat - la) ** 2 + ((s.lon - lo) * k) ** 2; return d < b.d ? { s, d } : b; }, { d: Infinity }).s;
+    if (near) setStation(near.name);
+  }, () => { if (!quiet) $('#locate').title = 'Location is off; pick your station'; }, { timeout: 8000, maximumAge: 60000 });
+}
+$('#locate').addEventListener('click', () => locate(false));
 const pathBetween = (a, b) => {
   const p = STATIONS.map(s => s.name), i = p.indexOf(a), j = p.indexOf(b);
   return i < 0 || j < 0 ? [] : i < j ? p.slice(i, j + 1) : p.slice(j, i + 1).reverse();
@@ -276,6 +285,7 @@ async function start() {
   sel.innerHTML = STATIONS.map(s => `<option value="${esc(s.name)}"${s.name === station ? ' selected' : ''}>${esc(mr(s))} · ${esc(s.name)}</option>`).join('');
   sel.addEventListener('change', () => setStation(sel.value));
   buildLine();
+  navigator.permissions?.query({ name: 'geolocation' }).then(q => q.state === 'granted' && locate(true)).catch(() => {});
   try {
     const rp = await (await fetch('/static/replay.json')).json();
     $('#replay-note').textContent = rp.note; $('#replay-note').hidden = false; $('#clear').hidden = false;
