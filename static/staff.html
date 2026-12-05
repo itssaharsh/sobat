@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Stop · Station staff</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/staff.js"></script>
+</head>
+<body class="staff">
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>One Stop <small>Station staff</small></a>
+  <p id="offline" class="offline" hidden>Reconnecting…</p>
+  <dl class="counts">
+    <div><dt>Riders waiting</dt><dd id="count-help">0</dd></div>
+    <div><dt>Open reports</dt><dd id="count-rep">0</dd></div>
+    <div><dt>Tickets sold by voice</dt><dd id="count-tix">0</dd></div>
+    <div><dt>Revenue</dt><dd id="count-rev">₹0</dd></div>
+  </dl>
+</header>
+<main class="console">
+  <section class="console-map"><svg id="map" class="map" role="img" aria-label="Pink Line with open requests"></svg></section>
+  <section id="queue" class="queue" aria-live="polite"></section>
+</main>
+</body>
+</html>

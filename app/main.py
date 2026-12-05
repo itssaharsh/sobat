@@ -1,6 +1,9 @@
 import base64
 import hashlib
+import io
 import time
+
+import segno
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -106,6 +109,36 @@ def board():
                                     "passengers": o["passengers"], "total_inr": o["total_inr"], "paid": o["paid"]}
                                    for o in sorted(paid, key=lambda o: -o["paid"])[:10]]},
             "now": time.time()}
+
+
+@app.get("/api/tickets/{tid}/qr.svg")
+def ticket_qr(tid: str):
+    t = metro.TICKETS.get(tid)
+    if not t:
+        raise HTTPException(404, "no such ticket")
+    buf = io.BytesIO()
+    segno.make(t["qr"], error="m").save(buf, kind="svg", scale=6, border=2, dark="#1d1a24", light=None)
+    return Response(buf.getvalue(), media_type="image/svg+xml")
+
+
+@app.post("/api/help/{rid}/reply")
+async def help_reply(rid: str, text: str = Form(None), audio: UploadFile = File(None)):
+    """A guard answers by voice or text; the staff agent puts it into the rider's language."""
+    h = metro.HELP.get(rid)
+    if not h:
+        raise HTTPException(404, "no such request")
+    a = await audio.read() if audio else None
+    if a and len(a) > MAX_AUDIO:
+        raise HTTPException(413, "too large")
+    if not a and not (text or "").strip():
+        raise HTTPException(400, "say or type a reply")
+    try:
+        r = agent.staff_reply(h, audio=a, audio_mime=audio.content_type if audio else None,
+                              text=(text or "").strip()[:300] or None)
+    except Exception as e:
+        return JSONResponse({"error": "gemini_unavailable", "detail": type(e).__name__}, status_code=503)
+    h.update(status="accepted", reply=r["reply"], reply_heard=r["heard"], replied=time.time())
+    return {**h, "photo": None}
 
 
 class Update(BaseModel):

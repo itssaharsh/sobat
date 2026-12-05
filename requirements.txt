@@ -2,3 +2,4 @@ fastapi==0.165.1
 uvicorn[standard]
 google-genai==3.7.0
 python-multipart
+segno==1.6.6

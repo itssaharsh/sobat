@@ -231,3 +231,39 @@ def speak(text):
 
 def b64(data):
     return base64.b64encode(data).decode()
+
+
+LANG_NAMES = {"mr": "Marathi", "hi": "Hindi", "en": "English"}
+
+STAFF_SYSTEM = """You are the staff side of One Stop at the Pune Metro Pink Line. A guard or station controller answers a rider.
+Their reply may be spoken (audio attached) or typed, in Marathi, Hindi or English.
+Rewrite it for the rider in {lang}, in that language's script, in one or two short, warm spoken sentences. Keep every
+fact (gate, platform, minutes, name) exactly; add nothing. The rider's request was: {request}
+
+Answer exactly two lines:
+HEARD: <what the staff member said, word for word>
+SAY: <the reply for the rider in {lang}>"""
+
+
+def staff_reply(request, *, audio=None, audio_mime=None, text=None):
+    """Second agent: turns a guard's Marathi voice reply into the rider's language."""
+    lang = LANG_NAMES.get(request.get("language") or "en", "English")
+    parts = []
+    if audio:
+        parts.append(types.Part.from_bytes(data=audio, mime_type=(audio_mime or "audio/webm").split(";")[0]))
+    parts.append(types.Part.from_text(text=text or "(The staff member spoke; the audio is attached.)"))
+    config = types.GenerateContentConfig(
+        system_instruction=STAFF_SYSTEM.format(lang=lang, request=json_request(request)),
+        thinking_config=types.ThinkingConfig(thinking_level=os.environ.get("THINKING_LEVEL", "low")),
+        temperature=0.2)
+    resp, model = _generate([types.Content(role="user", parts=parts)], config)
+    heard = re.search(r"HEARD:\s*(.*)", resp.text or "")
+    say = re.search(r"SAY:\s*(.*)", resp.text or "", re.S)
+    return {"heard": heard.group(1).strip() if heard else (text or ""),
+            "reply": (say.group(1) if say else resp.text or "").strip(), "lang": request.get("language") or "en",
+            "model": model}
+
+
+def json_request(r):
+    keep = {k: r.get(k) for k in ("heard", "need", "wearing", "destination", "station")}
+    return ", ".join(f"{k}: {v}" for k, v in keep.items() if v)
