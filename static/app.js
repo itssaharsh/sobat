@@ -112,11 +112,14 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
     el.querySelector('.pay')?.addEventListener('click', async e => {
       e.target.disabled = true;
       const f = new FormData(); f.append('session', SID);
-      const r = await fetch(`/api/orders/${encodeURIComponent(d.order_id)}/pay`, { method: 'POST', body: f });
-      if (r.ok) renderAction({ type: 'tickets', data: await r.json() }); else e.target.disabled = false;
+      try {
+        const r = await fetch(`/api/orders/${encodeURIComponent(d.order_id)}/pay`, { method: 'POST', body: f });
+        if (!r.ok) throw 0;
+        renderAction({ type: 'tickets', data: await r.json() });
+      } catch { e.target.disabled = false; bubble('agent error', 'Payment did not go through. Tap Pay again. (पैसे भरता आले नाही, पुन्हा दाबा.)'); }
     });
   } else if (a.type === 'tickets') {
-    results.querySelectorAll('.card.quote').forEach(q => q.remove());
+    document.querySelectorAll('.card.quote').forEach(q => q.remove());  // on phones the quote sits in the chat, not in #results
     const n = d.tickets.length;
     [...d.tickets].reverse().forEach((t, k) => {
       const el = document.createElement('div');
@@ -169,7 +172,7 @@ async function send({ text, audio }) {
   clearPhoto();
   const work = bubble('agent working', 'Gemini is listening and choosing what to do');
   try {
-    const r = await fetch('/api/talk', { method: 'POST', body: f });
+    const r = await fetch('/api/talk', { method: 'POST', body: f, signal: AbortSignal.timeout(90000) });  // a stalled call shows the error, never spins forever
     const j = await r.json();
     work.remove();
     if (!r.ok) throw new Error(j.error || r.status);
