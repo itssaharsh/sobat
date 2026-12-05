@@ -51,7 +51,7 @@ button{font:inherit;cursor:pointer}
 .counts{display:flex;gap:12px}
 .counts div{background:linear-gradient(180deg,var(--cream-hi),var(--cream));border-radius:var(--r-s);padding:8px 16px 6px;box-shadow:var(--sh-card);outline:1.5px solid rgba(255,255,255,.7);outline-offset:-5px;min-width:104px}
 .counts dt{font:700 10.5px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7b7667;white-space:nowrap}
-.counts dd{font:400 30px/1.15 var(--font-display);color:var(--blue);max-width:340px}
+.counts dd{font:400 30px/1.15 var(--font-display);color:var(--blue)}
 .counts .c-help.on dd{color:var(--pink)}.counts .c-rep.on dd{color:var(--rep)}
 /* offline */
 .offline{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 20px;border-radius:var(--r-s);font:700 14px var(--font-body);letter-spacing:.04em;color:#fff;
