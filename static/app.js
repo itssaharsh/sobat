@@ -264,7 +264,7 @@ $('#live').addEventListener('click', async () => {
       onHeard: t => { if (!liveHeard) { liveHeard = bubble('rider', t); liveSaid = null; } else liveHeard.querySelector('p').textContent = t; },
       onSaid: t => { if (!liveSaid) liveSaid = bubble('agent', t); else liveSaid.querySelector('p').textContent = t; liveHeard = null; },
       onAction: a => renderAction(a),
-      onState: s => { $('#live').dataset.state = s; if (String(s).startsWith('error') || s === 'idle') liveOff();  // idle: the socket dropped, so give the mic button back },
+      onState: s => { $('#live').dataset.state = s; if (String(s).startsWith('error') || s === 'idle') liveOff(); },  // idle: the socket dropped, so give the mic button back
     });
   } catch { liveOff(); bubble('agent error', 'Live conversation could not start. Hold the mic instead.'); }
 });
