@@ -86,7 +86,7 @@ async function poll() {
   try {
     const r = await fetch('/api/board'); if (!r.ok) throw 0;
     board = await r.json(); $('#offline').hidden = true;
-    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply]), board.reports.map(r => [r.id, r.status]), board.tickets.count]);
+    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply, h.heard, h.language]), board.reports.map(r => [r.id, r.status, r.heard]), board.tickets.count]);
     if (s !== sig && !recording) { sig = s; render(); }
   } catch { $('#offline').hidden = false; }
 }
@@ -121,7 +121,10 @@ document.addEventListener('pointerdown', async e => {
 async function reply(id, { text, audio }) {
   const f = new FormData(); if (text) f.append('text', text); if (audio) f.append('audio', audio, 'reply.webm');
   const card = document.querySelector(`[data-id="${id}"]`); card?.classList.add('sending');
-  await fetch(`/api/help/${id}/reply`, { method: 'POST', body: f });
+  try {
+    const r = await fetch(`/api/help/${id}/reply`, { method: 'POST', body: f });
+    if (!r.ok) throw 0;
+  } catch { alert('Reply not sent. Try again. · उत्तर पाठवता आले नाही, पुन्हा प्रयत्न करा.'); }
   sig = ''; poll();
 }
 
