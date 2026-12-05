@@ -1,0 +1,209 @@
+{
+ "source": "OpenStreetMap contributors (ODbL), Overpass API",
+ "stations": [
+  {
+   "osm_id": 7944584973,
+   "name": "Maan",
+   "name_mr": "माण",
+   "lat": 18.5792129,
+   "lon": 73.6880159,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944597688,
+   "name": "Maan MIDC Circle - Phase 2",
+   "name_mr": "मान एमआयडीसी सर्कल - फेज २",
+   "lat": 18.5840185,
+   "lon": 73.6948179,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944584965,
+   "name": "Maan Bus Depot",
+   "name_mr": "माण बस डेपो",
+   "lat": 18.5881015,
+   "lon": 73.7028954,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944584983,
+   "name": "Hinjawadi Phase 2 Circle 2",
+   "name_mr": "हिंजवडी फेज २ सर्कल २",
+   "lat": 18.5941952,
+   "lon": 73.7092228,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944597696,
+   "name": "Hinjawadi Phase 2 Circle 1",
+   "name_mr": "हिंजवडी फेज २ सर्कल १",
+   "lat": 18.59659,
+   "lon": 73.7171607,
+   "entrances": []
+  },
+  {
+   "osm_id": 14334230170,
+   "name": "Padmabhushan Chowk",
+   "name_mr": "पद्मभूषण चौक",
+   "lat": 18.5944867,
+   "lon": 73.7278263,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113374,
+   "name": "Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi",
+   "name_mr": "श्री शिव छत्रपती शिवाजी महाराज चौक हिंजवडी",
+   "lat": 18.5923946,
+   "lon": 73.7373573,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113373,
+   "name": "Hinjawadi Phase 1",
+   "name_mr": "हिंजवडी फेज १",
+   "lat": 18.5909665,
+   "lon": 73.7463002,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944597702,
+   "name": "Wakad Chowk",
+   "name_mr": "वाकड चौक",
+   "lat": 18.5902986,
+   "lon": 73.7575587,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944584964,
+   "name": "Shree Shiv Chhatrapati Sports Complex Mahalunge",
+   "name_mr": "श्री शिवछत्रपती क्रीडा संकुल महाळुंगे",
+   "lat": 18.5797092,
+   "lon": 73.7615418,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113369,
+   "name": "Mitcon Balewadi",
+   "name_mr": "मिटकॉन बालेवाडी",
+   "lat": 18.5750336,
+   "lon": 73.7660624,
+   "entrances": []
+  },
+  {
+   "osm_id": 14334230175,
+   "name": "R K Laxman Museum Balewadi",
+   "name_mr": "आर के लक्ष्मण म्युझियम बालेवाडी",
+   "lat": 18.5743428,
+   "lon": 73.7718487,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113368,
+   "name": "Balewadi High Street",
+   "name_mr": "बालेवाडी हाय स्ट्रीट",
+   "lat": 18.570512,
+   "lon": 73.7748382,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113367,
+   "name": "Balewadi Phata",
+   "name_mr": "बालेवाडी फाटा",
+   "lat": 18.5641859,
+   "lon": 73.7797665,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113366,
+   "name": "Baner Gaon",
+   "name_mr": "बाणेर गाव",
+   "lat": 18.5591961,
+   "lon": 73.7905982,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113365,
+   "name": "Baner Pashan Link Road",
+   "name_mr": "बाणेर पाषाण लिंक रोड",
+   "lat": 18.5549554,
+   "lon": 73.7976669,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113364,
+   "name": "Aundh",
+   "name_mr": "औंध",
+   "lat": 18.5503056,
+   "lon": 73.8082572,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113363,
+   "name": "Sakal Nagar",
+   "name_mr": "सकाळ नगर",
+   "lat": 18.5463251,
+   "lon": 73.8196654,
+   "entrances": []
+  },
+  {
+   "osm_id": 13647113362,
+   "name": "Savitribai Phule Pune University",
+   "name_mr": "सावित्रीबाई फुले पुणे विद्यापीठ",
+   "lat": 18.5423466,
+   "lon": 73.8271729,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944597700,
+   "name": "Bhosalenagar RBI",
+   "name_mr": "भोसलेनगर आरबीआय",
+   "lat": 18.5363707,
+   "lon": 73.8366919,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944597695,
+   "name": "Agriculture College",
+   "name_mr": "कृषि महाविद्यालय",
+   "lat": 18.533006,
+   "lon": 73.8414867,
+   "entrances": []
+  },
+  {
+   "osm_id": 7944584959,
+   "name": "Shivajinagar",
+   "name_mr": "शिवाजीनगर",
+   "lat": 18.5304297,
+   "lon": 73.8487146,
+   "entrances": [
+    {
+     "lat": 18.5315945,
+     "lon": 73.8503519,
+     "ref": null,
+     "name": null
+    }
+   ]
+  },
+  {
+   "osm_id": 13570390374,
+   "name": "District Court (Pink Line)",
+   "name_mr": "जिल्हा न्यायालय (गुलाबी लाईन)",
+   "lat": 18.5283954,
+   "lon": 73.8560123,
+   "entrances": [
+    {
+     "lat": 18.5270821,
+     "lon": 73.8578529,
+     "ref": "2",
+     "name": null
+    },
+    {
+     "lat": 18.5272341,
+     "lon": 73.8565379,
+     "ref": null,
+     "name": null
+    }
+   ]
+  }
+ ]
+}

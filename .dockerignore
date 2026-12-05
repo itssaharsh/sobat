@@ -1,0 +1,8 @@
+.git
+.prod-build
+tests
+scripts
+docs
+*.md
+.venv
+__pycache__
