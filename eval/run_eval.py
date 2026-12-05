@@ -35,6 +35,8 @@ def check(exp, r):
         return False, f"tool {t['tool']}"
     if "to" in exp and exp["to"].lower() not in (a.get("to_station") or "").lower():
         return False, f"to {a.get('to_station')}"
+    if "towards" in exp and exp["towards"].lower() not in (a.get("towards") or "").lower():
+        return False, f"towards {a.get('towards')}"
     if "passengers" in exp and int(a.get("passengers") or 1) != exp["passengers"]:
         return False, f"passengers {a.get('passengers')}"
     if "wearing" in exp and exp["wearing"] not in (a.get("wearing") or "").lower():

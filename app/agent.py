@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from google import genai
 from google.genai import types
 
-from . import metro
+from . import metro, trains
 
 MODELS = [m for m in [os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"),
                       os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash")] if m]
@@ -48,6 +48,7 @@ Tools:
 - call_guard: the rider needs a person: wheelchair, blind or low vision, elderly, unwell, lost, a child alone, carrying heavy luggage. Include what they are wearing and where they are going if they said it. For an emergency (fall, fire, fainting, harassment) start need with "EMERGENCY", tell them the guards are alerted, and tell them to call 112; never say when help will arrive.
 - report_issue: something is dirty, broken, blocked, unsafe or not working at a station. If a photo is attached, describe what you see in it.
 - station_info: entrances, neighbours, whether a station is open, hours.
+- next_train: minutes until the next train at a station, per direction ("when is the next train?", "next train to Shivajinagar?", "पुढची गाडी कधी आहे?"). Say the minutes exactly as the tool returns them, and say they come from the timetable, not live train positions. If next_day is true, say the first train tomorrow and its time.
 
 Rules:
 - Use tool results for every fare, time and fact. Never invent a number, a gate or a facility.
@@ -100,6 +101,11 @@ TOOLS = [types.Tool(function_declarations=[
     types.FunctionDeclaration(
         name="station_info", description="Entrances, neighbours, open or not, hours for one station.",
         parameters={"type": "OBJECT", "properties": {"station": {"type": "STRING"}}, "required": ["station"]}),
+    types.FunctionDeclaration(
+        name="next_train", description="Minutes until the next train at a station, per direction, from the timetable "
+        "(not live positions). Omit towards for both directions; the rider's station is the default.",
+        parameters={"type": "OBJECT", "properties": {
+            "station": {"type": "STRING"}, "towards": {"type": "STRING", "description": "a station the rider is heading to"}}}),
 ])]
 
 SESSIONS = {}
@@ -139,6 +145,9 @@ def _run_tool(name, args, sid, sess, photo, actions):
     elif name == "station_info":
         r = metro.station_info(args.get("station"))
         kind = "info"
+    elif name == "next_train":
+        r = trains.next_trains(station, args.get("towards"))
+        kind = "departures"
     else:
         r, kind = {"error": f"unknown tool {name}"}, "error"
     if "error" not in r:
