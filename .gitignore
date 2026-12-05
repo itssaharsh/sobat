@@ -46,3 +46,4 @@ storage_state*.json
 /TASKS.md
 !.env.example
 /.ondc-keys/
+docs/video/
