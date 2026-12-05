@@ -172,6 +172,15 @@ SOS_REPLY = {
 }
 
 
+def _trim(history, keep=24):
+    """Last `keep` turns, starting at a real user message. A tool result (also role "user") with no call before it
+    makes Gemini reject every later request in the session."""
+    h = history[-keep:]
+    while h and (h[0].role != "user" or any(p.function_response for p in h[0].parts or [])):
+        h.pop(0)
+    return h
+
+
 def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo_mime=None, photo_data_url=None,
          station=None):
     sess = _session(sid, station)
@@ -220,9 +229,7 @@ def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo
     sess["history"] = contents[:len(sess["history"])] + [
         types.Content(role="user", parts=[types.Part.from_text(text=heard or text or "(photo)")])] + \
         contents[len(sess["history"]) + 1:] + ([resp.candidates[0].content] if resp and resp.candidates else [])
-    sess["history"] = sess["history"][-24:]
-    while sess["history"] and sess["history"][0].role != "user":
-        sess["history"].pop(0)
+    sess["history"] = _trim(sess["history"])
     return {"heard": heard or text or "", "lang": lang, "reply": reply, "actions": actions, "trace": trace,
             "model": model_used, "ms": int((time.time() - t0) * 1000)}
 

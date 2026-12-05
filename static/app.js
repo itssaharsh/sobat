@@ -112,11 +112,14 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
     el.querySelector('.pay')?.addEventListener('click', async e => {
       e.target.disabled = true;
       const f = new FormData(); f.append('session', SID);
-      const r = await fetch(`/api/orders/${encodeURIComponent(d.order_id)}/pay`, { method: 'POST', body: f });
-      if (r.ok) renderAction({ type: 'tickets', data: await r.json() }); else e.target.disabled = false;
+      try {
+        const r = await fetch(`/api/orders/${encodeURIComponent(d.order_id)}/pay`, { method: 'POST', body: f });
+        if (!r.ok) throw 0;
+        renderAction({ type: 'tickets', data: await r.json() });
+      } catch { e.target.disabled = false; bubble('agent error', 'Payment did not go through. Tap Pay again. (पैसे भरता आले नाही, पुन्हा दाबा.)'); }
     });
   } else if (a.type === 'tickets') {
-    results.querySelectorAll('.card.quote').forEach(q => q.remove());
+    document.querySelectorAll('.card.quote').forEach(q => q.remove());  // on phones the quote sits in the chat, not in #results
     const n = d.tickets.length;
     [...d.tickets].reverse().forEach((t, k) => {
       const el = document.createElement('div');
@@ -169,7 +172,7 @@ async function send({ text, audio }) {
   clearPhoto();
   const work = bubble('agent working', 'Gemini is listening and choosing what to do');
   try {
-    const r = await fetch('/api/talk', { method: 'POST', body: f });
+    const r = await fetch('/api/talk', { method: 'POST', body: f, signal: AbortSignal.timeout(90000) });  // a stalled call shows the error, never spins forever
     const j = await r.json();
     work.remove();
     if (!r.ok) throw new Error(j.error || r.status);
@@ -224,18 +227,28 @@ async function startRec() {
   return true;
 }
 function stopRec() { if (rec?.state === 'recording') rec.stop(); toggled = false; }
+let held = false, starting = false;
 mic.addEventListener('pointerdown', async e => {
   e.preventDefault();
-  if (busy || live) return;
+  if (busy || live || starting) return;
   if (rec) return stopRec();
-  t0 = Date.now(); await startRec();
+  mic.setPointerCapture?.(e.pointerId);  // the release counts even if the finger slides off the button
+  held = true; starting = true;
+  const ok = await startRec(); starting = false;
+  if (!ok) return;
+  if (held) t0 = Date.now();
+  else { toggled = true; micLabel.textContent = 'बोला, मग पुन्हा दाबा'; }  // released while the mic was opening: keep recording, tap to send
 });
-mic.addEventListener('pointerup', () => {
-  if (!rec) return;
+const release = () => {
+  held = false;
+  if (rec?.state !== "recording" || starting) return;
   if (Date.now() - t0 < 400) { toggled = true; micLabel.textContent = 'बोला, मग पुन्हा दाबा'; return; }
   if (!toggled) stopRec();
-});
-mic.addEventListener('keydown', async e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rec ? stopRec() : await startRec(); } });
+};
+mic.addEventListener('pointerup', release);
+mic.addEventListener('pointercancel', release);  // a touch that turns into a scroll or system gesture
+mic.addEventListener('contextmenu', e => e.preventDefault());  // long-press menu on phones
+mic.addEventListener('keydown', async e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.repeat || starting) return; rec ? stopRec() : await startRec(); } });
 
 // ---------- Live conversation (Gemini Live API, streaming both ways) ----------
 let live = false, liveHeard = null, liveSaid = null;
@@ -250,7 +263,7 @@ $('#live').addEventListener('click', async () => {
       onHeard: t => { if (!liveHeard) { liveHeard = bubble('rider', t); liveSaid = null; } else liveHeard.querySelector('p').textContent = t; },
       onSaid: t => { if (!liveSaid) liveSaid = bubble('agent', t); else liveSaid.querySelector('p').textContent = t; liveHeard = null; },
       onAction: a => renderAction(a),
-      onState: s => { $('#live').dataset.state = s; if (String(s).startsWith('error')) liveOff(); },
+      onState: s => { $('#live').dataset.state = s; if (String(s).startsWith('error') || s === 'idle') liveOff();  // idle: the socket dropped, so give the mic button back },
     });
   } catch { liveOff(); bubble('agent error', 'Live conversation could not start. Hold the mic instead.'); }
 });

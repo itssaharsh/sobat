@@ -10,6 +10,8 @@ const mine = x => !ONLY || stIndex(x.station) === stIndex(ONLY);
 // board station strings look like "District Court (Pink Line)": match the longest station name inside
 function stIndex(name) {
   const n = (name || '').toLowerCase(); let best = -1, len = 0;
+  const exact = STATIONS.findIndex(s => s.name.toLowerCase() === n);  // "Maan" is not "Maan MIDC Circle - Phase 2"
+  if (exact >= 0) return exact;
   STATIONS.forEach((s, i) => { const m = s.name.toLowerCase(); if ((n.includes(m) || m.includes(n)) && m.length > len && n) { best = i; len = m.length; } });
   return best;
 }
@@ -41,7 +43,7 @@ function helpCard(h) {
     <p class="need">${esc(h.need)}</p>
     ${h.wearing || h.destination ? `<p class="meta">${h.wearing ? `<span><b>Wearing</b>${esc(h.wearing)}</span>` : ''}${h.destination ? `<span><b>Going to</b>${esc(h.destination)}</span>` : ''}</p>` : ''}
     <p class="said">“${esc(h.heard)}”${h.language ? `<small>${esc(h.language)}</small>` : ''}</p>
-    ${h.photo ? `<img class="ph" alt="rider's photo" src="${h.photo}">` : ''}
+    ${h.photo ? `<img class="ph" alt="rider's photo" src="${esc(h.photo)}">` : ''}
     ${h.reply ? `<p class="sent"><b>Sent to rider (in their language)</b>“${esc(h.reply)}”</p>` : ''}
     ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`}
     <div class="row">
@@ -57,7 +59,7 @@ function reportCard(r) {
     <h2 lang="mr">${esc(mr || r.station)}<small>${esc(r.station)}</small></h2>
     <p class="need">${esc(r.description)}</p>
     ${r.heard ? `<p class="said">“${esc(r.heard)}”</p>` : ''}
-    ${r.photo ? `<img class="ph" alt="reported photo" src="${r.photo}">` : ''}
+    ${r.photo ? `<img class="ph" alt="reported photo" src="${esc(r.photo)}">` : ''}
     <div class="row">${r.status === 'open' ? `<button class="btn" data-ract="acknowledged">Acknowledge</button>` : ''}
       ${r.status !== 'fixed' ? `<button class="btn ghost" data-ract="fixed">Fixed</button>` : '<span class="done">Fixed</span>'}</div></article>`;
 }
@@ -84,7 +86,7 @@ async function poll() {
   try {
     const r = await fetch('/api/board'); if (!r.ok) throw 0;
     board = await r.json(); $('#offline').hidden = true;
-    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply]), board.reports.map(r => [r.id, r.status]), board.tickets.count]);
+    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply, h.heard, h.language]), board.reports.map(r => [r.id, r.status, r.heard]), board.tickets.count]);
     if (s !== sig && !recording) { sig = s; render(); }
   } catch { $('#offline').hidden = false; }
 }
@@ -100,26 +102,34 @@ document.addEventListener('click', async e => {
 });
 
 // guard replies by voice: hold, speak Marathi, release; Gemini puts it into the rider's language
-let rec = null, recording = false;
+let rec = null, recording = false, starting = false;
 document.addEventListener('pointerdown', async e => {
   const b = e.target.closest('[data-reply]'); if (!b) return;
   e.preventDefault();
+  if (recording || starting) return;
   const id = b.closest('.card').dataset.id;
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { const t = prompt('Type the reply (Marathi)'); if (t) reply(id, { text: t }); return; }
+  // listen for the release before the (slow, possibly prompting) getUserMedia, or a quick release is missed and the mic stays open
+  let held = true;
+  const up = () => { held = false; if (rec?.state === 'recording') rec.stop(); };
+  document.addEventListener('pointerup', up, { once: true }); document.addEventListener('pointercancel', up, { once: true });
+  let stream; starting = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { starting = false; const t = prompt('Type the reply (Marathi)'); if (t) reply(id, { text: t }); return; }
+  starting = false;
+  if (!held) { stream.getTracks().forEach(t => t.stop()); return; }
   const chunks = []; recording = true; b.classList.add('rec'); b.querySelector('.t').innerHTML = 'ऐकत आहे… सोडल्यावर पाठवा<small>Listening… release to send</small>';
   rec = new MediaRecorder(stream);
   rec.ondataavailable = ev => chunks.push(ev.data);
   rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); recording = false; reply(id, { audio: new Blob(chunks, { type: rec.mimeType }) }); };
   rec.start();
-  const stop = () => { if (rec?.state === 'recording') rec.stop(); document.removeEventListener('pointerup', stop); };
-  document.addEventListener('pointerup', stop);
 });
 
 async function reply(id, { text, audio }) {
   const f = new FormData(); if (text) f.append('text', text); if (audio) f.append('audio', audio, 'reply.webm');
   const card = document.querySelector(`[data-id="${id}"]`); card?.classList.add('sending');
-  await fetch(`/api/help/${id}/reply`, { method: 'POST', body: f });
+  try {
+    const r = await fetch(`/api/help/${id}/reply`, { method: 'POST', body: f });
+    if (!r.ok) throw 0;
+  } catch { alert('Reply not sent. Try again. · उत्तर पाठवता आले नाही, पुन्हा प्रयत्न करा.'); }
   sig = ''; poll();
 }
 
