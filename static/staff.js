@@ -102,20 +102,25 @@ document.addEventListener('click', async e => {
 });
 
 // guard replies by voice: hold, speak Marathi, release; Gemini puts it into the rider's language
-let rec = null, recording = false;
+let rec = null, recording = false, starting = false;
 document.addEventListener('pointerdown', async e => {
   const b = e.target.closest('[data-reply]'); if (!b) return;
   e.preventDefault();
+  if (recording || starting) return;
   const id = b.closest('.card').dataset.id;
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { const t = prompt('Type the reply (Marathi)'); if (t) reply(id, { text: t }); return; }
+  // listen for the release before the (slow, possibly prompting) getUserMedia, or a quick release is missed and the mic stays open
+  let held = true;
+  const up = () => { held = false; if (rec?.state === 'recording') rec.stop(); };
+  document.addEventListener('pointerup', up, { once: true }); document.addEventListener('pointercancel', up, { once: true });
+  let stream; starting = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { starting = false; const t = prompt('Type the reply (Marathi)'); if (t) reply(id, { text: t }); return; }
+  starting = false;
+  if (!held) { stream.getTracks().forEach(t => t.stop()); return; }
   const chunks = []; recording = true; b.classList.add('rec'); b.querySelector('.t').innerHTML = 'ऐकत आहे… सोडल्यावर पाठवा<small>Listening… release to send</small>';
   rec = new MediaRecorder(stream);
   rec.ondataavailable = ev => chunks.push(ev.data);
   rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); recording = false; reply(id, { audio: new Blob(chunks, { type: rec.mimeType }) }); };
   rec.start();
-  const stop = () => { if (rec?.state === 'recording') rec.stop(); document.removeEventListener('pointerup', stop); };
-  document.addEventListener('pointerup', stop);
 });
 
 async function reply(id, { text, audio }) {
