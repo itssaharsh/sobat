@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer}
 .card{position:relative;background:var(--plate);border:2px solid var(--ink);border-top:12px solid var(--pink);padding:16px 24px 20px;display:flex;flex-direction:column;gap:10px;animation:rise .4s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 .card.sos{border-top-color:var(--sos);outline:4px solid var(--sos);outline-offset:-2px}.card.rep{border-top-color:var(--rep)}
-.card.st-done,.card.st-fixed{opacity:.55;border-top-color:#9AA0A7}
+.card.st-done,.card.st-fixed,.card.st-found{opacity:.55;border-top-color:#9AA0A7}
 .card.sending{opacity:.7;pointer-events:none}
 .kick{display:flex;justify-content:space-between;align-items:center;font:700 14px var(--font-body);color:var(--pink-dk)}
 .card.sos .kick{color:var(--sos)}.card.rep .kick{color:var(--rep)}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobat checkout (sandbox)</title>
+<link rel="icon" href="/static/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { display: grid; place-items: start center; padding: 24px 12px; }
+  .pay { width: min(440px, 100%); background: var(--plate); border: 2px solid var(--ink); }
+  .pay header { background: var(--pink); color: #fff; padding: 14px 20px 10px; font: 400 24px/1.1 var(--font-display); }
+  .pay header small { display: block; font: 700 13px var(--font-body); }
+  .sandbox { background: var(--ink); color: #FFD84D; text-align: center; font: 800 20px/1.2 var(--font-body); padding: 14px 10px; letter-spacing: .04em; }
+  .body { padding: 20px; display: grid; gap: 12px; }
+  .route { font: 400 26px/1.15 var(--font-display); }
+  .route span { color: var(--pink-dk); }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  dd { margin: 0; font-weight: 800; text-align: right; }
+  .go { background: var(--blue); color: #fff; border: 0; padding: 16px; font: 800 22px var(--font-body); cursor: pointer; }
+  .go:hover { background: var(--blue-deep); }
+  .go:disabled { background: var(--mute); cursor: default; }
+  .ok { color: var(--ok); font-weight: 800; }
+  .err { color: var(--sos); font-weight: 600; }
+  .tix { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tix img { width: 140px; border: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<main class="pay">
+  <header>तिकीट · Ticket<small>Pune Metro Pink Line</small></header>
+  <div class="sandbox">SANDBOX: no money moves</div>
+  <div class="body" id="box">Loading...</div>
+</main>
+<script>
+const id = decodeURIComponent(location.pathname.split('/').pop());
+const box = document.getElementById('box');
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+function tickets(ids) {
+  const d = el('div', 'tix');
+  ids.forEach(t => { const i = el('img'); i.src = `/api/tickets/${encodeURIComponent(t)}/qr.png`; i.alt = 'Ticket QR ' + t; d.append(i); });
+  return d;
+}
+async function load() {
+  const r = await fetch(`/api/whatsapp/order/${encodeURIComponent(id)}`);
+  box.textContent = '';
+  if (!r.ok) { box.append(el('p', 'err', 'No such order. Ask Sobat for a new quote.')); return; }
+  const o = await r.json();
+  const route = el('div', 'route'); route.append(o.from, ' ', el('span', '', '→'), ' ', o.to);
+  const dl = el('dl');
+  [['Riders', o.passengers], ['Fare each', '₹' + o.fare_inr], ['Total', '₹' + o.total_inr]].forEach(([k, v]) => { dl.append(el('dt', '', k), el('dd', '', v)); });
+  box.append(route, dl);
+  if (o.status === 'paid') { box.append(el('p', 'ok', 'Paid. Tickets are on your WhatsApp thread.'), tickets(o.tickets)); return; }
+  const b = el('button', 'go', `Pay ₹${o.total_inr} via UPI`);
+  const msg = el('p', 'err');
+  b.onclick = async () => {
+    b.disabled = true; msg.textContent = '';
+    const p = await fetch(`/api/whatsapp/order/${encodeURIComponent(id)}/pay`, { method: 'POST' });
+    if (!p.ok) { b.disabled = false; msg.textContent = 'Payment failed. Try again.'; return; }
+    const j = await p.json();
+    box.replaceChildren(el('p', 'ok', 'Paid (sandbox). Your tickets were sent back to your WhatsApp thread.'), tickets(j.tickets));
+  };
+  box.append(b, msg);
+}
+load().catch(() => { box.textContent = 'Could not load the order.'; });
+</script>
+</body>
+</html>

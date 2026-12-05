@@ -40,3 +40,15 @@ def test_photo_content_type_cannot_break_out_of_the_img_src(monkeypatch):
     evil = 'image/jpeg" onerror="alert(1)'
     c.post("/api/talk", data={"session": "s"}, files={"photo": ("p.jpg", b"\xff\xd8", evil)})
     assert got["photo_data_url"].startswith("data:image/jpeg;base64,") and '"' not in got["photo_data_url"]
+
+
+def test_second_guard_cannot_claim_a_taken_request():
+    from fastapi.testclient import TestClient
+    from app import main, metro
+    c = TestClient(main.app)
+    rid = metro.request_help("s-guard", "Aundh", "wheelchair")["request_id"]
+    assert c.post(f"/api/help/{rid}", json={"status": "accepted", "guard": "Sunil"}).status_code == 200
+    assert c.post(f"/api/help/{rid}", json={"status": "accepted", "guard": "Ravi"}).status_code == 409
+    assert c.post(f"/api/help/{rid}", json={"status": "accepted", "guard": "Sunil"}).status_code == 200
+    assert metro.HELP[rid]["guard"] == "Sunil"
+    assert c.get("/guard").status_code == 200

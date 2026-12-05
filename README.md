@@ -23,6 +23,7 @@ Open the rider page on a phone, hold the mic and say anything. Keep /staff open 
 | Technical depth and execution (30) | One Gemini call hears the audio itself (no speech-to-text), reads a photo and picks tools by function calling; a second Gemini agent translates the guard; Gemini Live streams both ways. Eval on the live service: 13/13 typed, 8/8 spoken (see Eval) |
 | Creativity (20) | Two people, two languages, one sentence each: rider and guard never share a language and never need to |
 | Presentation (10) | The page opens on a replay of a real run; `/both` lets one person play rider and guard; slides at `/static/slides.html` |
+| WhatsApp (no app to install) | `/wa` is a chat simulator that posts to the same Twilio-format webhook as a real phone: ask for a ticket, open the sandbox pay link (`/pay/<order>`, no money moves) and the QR tickets come back on the thread. Real phone: Twilio WhatsApp Sandbox at `/api/whatsapp/webhook` |
 
 ## The problem
 
@@ -130,6 +131,17 @@ uvicorn app.main:app --port 8090
 
 Cloud Text-to-Speech needs Google Cloud credentials (the Vertex setup); with an AI Studio key, speech falls back to Gemini TTS.
 
+## Reports and the hand-off to Maha-Metro
+
+Reports go open, triaged, sent_to_authority, acknowledged, assigned, fixed (forward only). Nothing is sent to the authority by default: the rider's and the staff card get "Send to Maha-Metro", which opens a prefilled mailto (official customer-care email) or wa.me link that a person sends. Official channels and sources are in `AUTHORITY` in `app/reports.py` (checked 2026-12-05); no official complaint WhatsApp was found, so none is assumed.
+
+Optional auto-send for staff, chosen by `AUTHORITY_CHANNEL`:
+- `whatsapp` (Twilio): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `AUTHORITY_WHATSAPP_TO`
+- `email`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `AUTHORITY_EMAIL_TO`
+- `PUBLIC_BASE_URL` sets the absolute photo link. The photo link is included, and the photo served, only after the rider taps "Send to Maha-Metro" (consent).
+
+In tests and demos, `AUTHORITY_WHATSAPP_TO` and `AUTHORITY_EMAIL_TO` must be your own number and address, never the official ones.
+
 ## Deploy
 
 ```
@@ -163,3 +175,21 @@ Station names, positions and entrances: © OpenStreetMap contributors, ODbL. Rou
 Planned before 5 Dec (the idea and data checks). All code was written on 5 Dec 2026, after the build window opened, solo, beginning on a moving Pink Line train. The first commit is `7502f97`.
 
 The registered stage-1 idea was the guard-assistance request alone; on 5 Dec the organisers on site confirmed that widening it to the whole line, and writing the code with an AI coding assistant (Claude Code), were allowed. Inside the product, every model call is Gemini, through the Gemini API (google-genai SDK) on Vertex AI with the event's cloud credits; the same code runs on a Google AI Studio key (see Run locally).
+
+## API (what each screen calls)
+
+| Who | Method and path | What it does |
+|---|---|---|
+| Rider | `POST /api/talk` (form: session, station, text or audio, photo) | One Gemini turn: hears, picks a tool, acts, answers in the rider's language |
+| Rider | `POST /api/orders/{id}/pay` | Sandbox payment; issues HMAC-signed QR tickets |
+| Rider | `GET /api/me/{session}` | The rider's own requests and reports, with the guard's reply |
+| Rider | `GET /api/departures?station=` | Next trains both ways (scheduled timetable) |
+| Rider | `GET /api/announcements?station=&since=` | Staff announcements in mr/hi/en |
+| Guard handset `/guard` and staff screen `/staff` | `GET /api/board` | Open help requests, reports, ticket counts |
+| Guard | `POST /api/help/{id}` `{status: "accepted"\|"done", guard}` | Claim a request by name (409 if another guard has it), or close it |
+| Guard | `POST /api/help/{id}/reply` (form: audio or text) | The guard's Marathi reply, turned into the rider's language by Gemini |
+| Staff | `POST /api/reports/{id}` `{status}` | Acknowledge or fix a problem report |
+| Staff | `POST /api/announce` (form: text or audio, station, kind) | Announcement to riders, translated to mr/hi/en |
+| Gate `/gate` | `POST /api/tickets/scan` `{code, station, direction}` | Entry or exit check of a signed ticket |
+| WhatsApp | `POST /api/whatsapp/webhook` | Twilio or Meta WhatsApp messages into the same agent; `/wa` simulates it |
+| Anyone | `GET /api/health`, `GET /api/health/gemini` | Liveness and a real Gemini round trip |
