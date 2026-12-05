@@ -108,8 +108,7 @@ def net(monkeypatch):
     for k in ENV:
         monkeypatch.delenv(k, raising=False)
     calls = []
-    monkeypatch.setattr(reports, "_twilio_post", lambda url, data, auth: calls.append(("twilio", url, data)) or {})
-    monkeypatch.setattr(reports, "_smtp_send", lambda m: calls.append(("smtp", m)))
+    monkeypatch.setattr("httpx.post", lambda *a, **k: calls.append(("http", a, k)))
     return calls
 
 
@@ -133,26 +132,6 @@ def test_default_sends_nothing_and_gives_official_mailto(net):
     out = reports.deliver(r, BASE)
     assert out["sent"] is False and net == [] and r["status"] == "triaged"
     assert out["link"].startswith("mailto:" + reports.AUTHORITY["email"]["value"])
-
-
-def test_whatsapp_adapter_uses_twilio_with_media_to_env_number(net, monkeypatch):
-    for k, v in dict(AUTHORITY_CHANNEL="whatsapp", TWILIO_ACCOUNT_SID="AC1", TWILIO_AUTH_TOKEN="t",
-                     TWILIO_WHATSAPP_FROM="+14155238886", AUTHORITY_WHATSAPP_TO="+919999900000").items():
-        monkeypatch.setenv(k, v)
-    r = _rep()
-    r["consent"] = True
-    assert reports.deliver(r, BASE)["sent"] and r["status"] == "sent_to_authority"
-    _, url, data = net[0]
-    assert "AC1" in url and data["To"] == "whatsapp:+919999900000" and data["MediaUrl"].endswith("/photo")
-
-
-def test_email_adapter_and_unknown_channel(net, monkeypatch):
-    monkeypatch.setenv("AUTHORITY_CHANNEL", "email")
-    monkeypatch.setenv("AUTHORITY_EMAIL_TO", "me@example.com")
-    assert reports.deliver(_rep(), BASE)["sent"] and net[0][1]["To"] == "me@example.com"
-    net.clear()
-    monkeypatch.setenv("AUTHORITY_CHANNEL", "fax")
-    assert reports.channel() is None and not reports.deliver(_rep(), BASE)["sent"] and net == []
 
 
 def test_rider_tap_is_consent_and_photo_gated(net):

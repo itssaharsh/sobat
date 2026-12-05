@@ -135,12 +135,20 @@ Cloud Text-to-Speech needs Google Cloud credentials (the Vertex setup); with an 
 
 Reports go open, triaged, sent_to_authority, acknowledged, assigned, fixed (forward only). Nothing is sent to the authority by default: the rider's and the staff card get "Send to Maha-Metro", which opens a prefilled mailto (official customer-care email) or wa.me link that a person sends. Official channels and sources are in `AUTHORITY` in `app/reports.py` (checked 2026-12-05); no official complaint WhatsApp was found, so none is assumed.
 
-Optional auto-send for staff, chosen by `AUTHORITY_CHANNEL`:
-- `whatsapp` (Twilio): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `AUTHORITY_WHATSAPP_TO`
-- `email`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `AUTHORITY_EMAIL_TO`
-- `PUBLIC_BASE_URL` sets the absolute photo link. The photo link is included, and the photo served, only after the rider taps "Send to Maha-Metro" (consent).
+### Call + email authority (real sending, staff-confirmed)
 
-In tests and demos, `AUTHORITY_WHATSAPP_TO` and `AUTHORITY_EMAIL_TO` must be your own number and address, never the official ones.
+The staff card's "Call + email authority" button (`app/authority.py`) sends one email (Gmail SMTP, photo attached, English + Marathi body written by Gemini with a code fallback, subject `[Sobat] <severity> <category> at <station> · <id>`) and places one Twilio voice call (Gemini script, spoken in English then Marathi with Chirp 3 HD, `<Gather>`: press 1 acknowledges, 2 repeats). The timeline shows Email sent, Call placed, Answered, Pressed 1.
+
+Env: `AUTHORITY_CALL_TO`, `AUTHORITY_EMAIL_TO`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VOICE_FROM`, `SMTP_HOST` (smtp.gmail.com), `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASSWORD` (a Gmail app password), `SMTP_FROM`, `PUBLIC_BASE_URL` (a public https URL; Twilio fetches the audio and posts the key press there).
+
+Safety rules, enforced in code:
+- Destinations are `AUTHORITY_CALL_TO` and `AUTHORITY_EMAIL_TO` only. No default. Official contacts (1800 270 5501, which is also the emergency control room, and any @mahametro.org address) are refused even if set; they stay in `AUTHORITY` for display.
+- A send happens only when staff confirm on that one report, after the dialog shows the exact destinations. Filing a report never sends.
+- One call and one email per report, at most 10 sends per hour overall.
+- The photo is attached only if the rider consented.
+- In tests and demos, use your own phone number and email.
+
+Twilio console: sign up, then Phone Numbers > Manage > Buy a number with Voice capability (or on a trial account use the trial number), and set it as `TWILIO_VOICE_FROM`. A trial account can call only Verified Caller IDs: Phone Numbers > Manage > Verified Caller IDs > Add, enter your phone, enter the code Twilio calls you with. Trial calls begin with a Twilio notice and need a key press first. Check Voice > Settings > Geo permissions allows India.
 
 ## Deploy
 

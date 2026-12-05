@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, announce, live, metro, reports, tickets, trains, whatsapp
+from . import agent, announce, authority, live, metro, reports, tickets, trains, whatsapp
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -243,6 +243,9 @@ def report_send(rid: str, request: Request):
         return reports.deliver(r, _base(request))
     except Exception as e:
         raise HTTPException(502, f"authority delivery failed: {type(e).__name__}")
+
+
+app.include_router(authority.router)
 
 
 @app.get("/api/health")
