@@ -154,7 +154,9 @@ async def help_reply(rid: str, text: str = Form(None), audio: UploadFile = File(
                                     text=(text or "").strip()[:300] or None)
     except Exception as e:
         return JSONResponse({"error": "gemini_unavailable", "detail": type(e).__name__}, status_code=503)
-    h.update(status="accepted", reply=r["reply"], reply_heard=r["heard"], replied=time.time())
+    # the Gemini call takes seconds: a guard who pressed Done meanwhile must not see the request reopen
+    h.update(status="accepted" if h["status"] == "waiting" else h["status"],
+             reply=r["reply"], reply_heard=r["heard"], replied=time.time())
     return {**h, "photo": None}
 
 

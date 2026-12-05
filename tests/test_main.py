@@ -27,6 +27,13 @@ def test_trimmed_history_never_starts_with_an_orphan_tool_result():
     assert [x.parts[0].text for x in h] == ["b"]
 
 
+def test_reply_to_a_done_request_does_not_reopen_it(monkeypatch):
+    monkeypatch.setattr(agent, "staff_reply", lambda *a, **k: {"reply": "ok", "heard": "ok"})
+    h = metro.request_help("s", "Aundh", "wheelchair")
+    c.post(f"/api/help/{h['request_id']}", json={"status": "done"})
+    assert c.post(f"/api/help/{h['request_id']}/reply", data={"text": "x"}).json()["status"] == "done"
+
+
 def test_photo_content_type_cannot_break_out_of_the_img_src(monkeypatch):
     got = {}
     monkeypatch.setattr(agent, "talk", lambda *a, **k: got.update(k) or {})
