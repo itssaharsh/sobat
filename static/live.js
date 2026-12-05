@@ -33,17 +33,19 @@ export async function startLive({ session, station, onHeard, onSaid, onAction, o
   try {
     cur.stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (cur.closed) return release(cur);  // stopped while the mic permission was pending
     cur.ctx = new AudioContext();
     await cur.ctx.resume();
     const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
     await cur.ctx.audioWorklet.addModule(url);
     URL.revokeObjectURL(url);
+    if (cur.closed) return release(cur);
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const q = new URLSearchParams({ session, station: station || '' });
     cur.ws = new WebSocket(`${proto}://${location.host}/api/live?${q}`);
     cur.ws.binaryType = 'arraybuffer';
     await new Promise((res, rej) => { cur.ws.onopen = res; cur.ws.onerror = () => rej(new Error('connection failed')); });
-    if (cur.closed) return;
+    if (cur.closed) return release(cur);
     cur.ws.onclose = () => { if (L === cur) { stopLive(); } };
     cur.ws.onmessage = (e) => {
       if (e.data instanceof ArrayBuffer) return play(cur, e.data);
@@ -61,6 +63,7 @@ export async function startLive({ session, station, onHeard, onSaid, onAction, o
     src.connect(cur.node);  // no connection to destination: the mic is never played back
     state('listening');
   } catch (err) {
+    if (cur.closed) return;  // the rider already stopped it
     stopLive();
     state('error:' + (err.message || err));
     throw err;
@@ -94,10 +97,15 @@ export function stopLive() {
   if (!cur) return;
   L = null;
   cur.closed = true;
-  try { if (cur.ws && cur.ws.readyState === 1) cur.ws.send(JSON.stringify({ type: 'stop' })); cur.ws && cur.ws.close(); } catch (e) { /* closing */ }
+  try { if (cur.ws && cur.ws.readyState === 1) cur.ws.send(JSON.stringify({ type: 'stop' })); } catch (e) { /* closing */ }
+  release(cur);
+  if (cur.onState) cur.onState('idle');
+}
+
+function release(cur) {  // free whatever was opened so far (also used when stop arrives mid-connect)
+  try { cur.ws && cur.ws.close(); } catch (e) { /* closing */ }
   try { cur.node && cur.node.disconnect(); } catch (e) { /* closing */ }
   flush(cur);
   cur.stream && cur.stream.getTracks().forEach((t) => t.stop());
-  cur.ctx && cur.ctx.close().catch(() => {});
-  if (cur.onState) cur.onState('idle');
+  cur.ctx && cur.ctx.state !== 'closed' && cur.ctx.close().catch(() => {});
 }
