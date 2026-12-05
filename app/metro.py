@@ -155,12 +155,8 @@ def request_help(session, station, need, wearing=None, destination=None, languag
 
 
 def report_issue(session, station, category, description, severity="medium", photo=None, heard=None):
-    s = find_station(station) or find_station("District Court")
-    rid = _id("RPT")
-    REPORTS[rid] = {"id": rid, "session": session, "station": s["name"], "category": category,
-                    "description": description, "severity": severity, "photo": photo, "heard": heard,
-                    "status": "open", "created": time.time()}
-    return {"report_id": rid, "station": s["name"], "status": "open"}
+    from . import reports  # reports imports metro, so import late
+    return reports.file(session, station, category, description, severity, photo=photo, heard=heard)
 
 
 def station_info(station):

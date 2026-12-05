@@ -136,7 +136,8 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
   } else if (a.type === 'report') {
     card(`<div class="kick"><span>तक्रार · Report</span><span>${esc(d.report_id)}</span></div>
       <h3>Filed at ${esc(d.station)}</h3>
-      <p class="status" data-report="${esc(d.report_id)}">Open: station staff see it now</p>`, 'report');
+      <p class="status" data-report="${esc(d.report_id)}">Open: station staff see it now</p>
+      <div class="row"><button class="btn" data-authority="${esc(d.report_id)}">Send to Maha-Metro</button></div>`, 'report');
     if (!replay) watch();
   } else if (a.type === 'info') {
     card(`<div class="kick"><span>स्टेशन · Station</span><span>${d.open ? 'Open' : 'Not open yet'}</span></div>
@@ -203,10 +204,10 @@ function watch() {
     }
     for (const rp of j.reports) {
       const el = document.querySelector(`[data-report="${rp.id}"]`); if (!el) continue;
-      el.textContent = rp.status === 'fixed' ? 'Fixed. Thank you for reporting.' : rp.status === 'acknowledged' ? 'Staff acknowledged it' : 'Open: station staff see it now';
+      el.textContent = rp.found_at || (rp.status === 'sent_to_authority' ? 'Sent to Maha-Metro' : '') || (rp.status === 'fixed' ? 'Fixed. Thank you for reporting.' : rp.status === 'assigned' ? `Assigned to ${rp.assignee}` : rp.status === 'acknowledged' ? 'Staff acknowledged it' : 'Open: station staff see it now');
       el.classList.toggle('ok', rp.status !== 'open');
     }
-    if (!j.help.some(h => h.status !== 'done') && !j.reports.some(x => x.status !== 'fixed')) { clearInterval(watching); watching = null; }
+    if (!j.help.some(h => h.status !== 'done') && !j.reports.some(x => x.status !== 'fixed' && x.status !== 'found')) { clearInterval(watching); watching = null; }
   }, 2500);
 }
 
@@ -322,3 +323,11 @@ async function start() {
   } catch { /* no recording */ }
 }
 start();
+
+// the rider's tap is their consent; the link opens a prefilled complaint that they send themselves
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-authority]'); if (!b) return;
+  const f = new FormData(); f.append('session', SID);
+  const r = await fetch(`/api/reports/${b.dataset.authority}/consent`, { method: 'POST', body: f });
+  if (r.ok) { window.open((await r.json()).link, '_blank'); b.textContent = 'Opened: press send in your app'; }
+});

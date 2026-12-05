@@ -131,6 +131,17 @@ uvicorn app.main:app --port 8090
 
 Cloud Text-to-Speech needs Google Cloud credentials (the Vertex setup); with an AI Studio key, speech falls back to Gemini TTS.
 
+## Reports and the hand-off to Maha-Metro
+
+Reports go open, triaged, sent_to_authority, acknowledged, assigned, fixed (forward only). Nothing is sent to the authority by default: the rider's and the staff card get "Send to Maha-Metro", which opens a prefilled mailto (official customer-care email) or wa.me link that a person sends. Official channels and sources are in `AUTHORITY` in `app/reports.py` (checked 2026-12-05); no official complaint WhatsApp was found, so none is assumed.
+
+Optional auto-send for staff, chosen by `AUTHORITY_CHANNEL`:
+- `whatsapp` (Twilio): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `AUTHORITY_WHATSAPP_TO`
+- `email`: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `AUTHORITY_EMAIL_TO`
+- `PUBLIC_BASE_URL` sets the absolute photo link. The photo link is included, and the photo served, only after the rider taps "Send to Maha-Metro" (consent).
+
+In tests and demos, `AUTHORITY_WHATSAPP_TO` and `AUTHORITY_EMAIL_TO` must be your own number and address, never the official ones.
+
 ## Deploy
 
 ```

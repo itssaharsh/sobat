@@ -1,3 +1,4 @@
+import { RS, SEV, closed, reportCard as repCard } from '/static/reports-staff.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ago = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
@@ -31,7 +32,7 @@ function pins() {
   const p = {};
   const add = (st, kind) => { const i = stIndex(st); if (i < 0) return; const q = p[i] ||= { kind, count: 0 }; q.count++; if (kind === 'sos') q.kind = 'sos'; else if (kind === 'help' && q.kind === 'report') q.kind = 'help'; };
   for (const h of board.help.filter(h => h.status !== 'done' && mine(h))) add(h.station, isSos(h) ? 'sos' : 'help');
-  for (const r of board.reports.filter(r => r.status !== 'fixed' && mine(r))) add(r.station, 'report');
+  for (const r of board.reports.filter(r => !closed(r) && mine(r))) add(r.station, 'report');
   return p;
 }
 
@@ -52,20 +53,10 @@ function helpCard(h) {
     </div></article>`;
 }
 
-function reportCard(r) {
-  const mr = STATIONS[stIndex(r.station)]?.name_mr;
-  return `<article class="card rep sev-${esc(r.severity)} st-${esc(r.status)}" data-rid="${esc(r.id)}">
-    <div class="kick"><span>Report · ${esc((r.category||'').replace(/_/g,' '))}<span class="pill">${esc(r.severity)}</span></span><time>${ago(r.created)}</time></div>
-    <h2 lang="mr">${esc(mr || r.station)}<small>${esc(r.station)}</small></h2>
-    <p class="need">${esc(r.description)}</p>
-    ${r.heard ? `<p class="said">“${esc(r.heard)}”</p>` : ''}
-    ${r.photo ? `<img class="ph" alt="reported photo" src="${esc(r.photo)}">` : ''}
-    <div class="row">${r.status === 'open' ? `<button class="btn" data-ract="acknowledged">Acknowledge</button>` : ''}
-      ${r.status !== 'fixed' ? `<button class="btn ghost" data-ract="fixed">Fixed</button>` : '<span class="done">Fixed</span>'}</div></article>`;
-}
+const reportCard = r => repCard(r, STATIONS[stIndex(r.station)]?.name_mr);
 
-// emergencies first, finished last, newest first within each
-const rank = x => (x.status === 'done' || x.status === 'fixed') ? 2 : x.need && isSos(x) ? 0 : 1;
+// emergencies and critical reports first, finished last; reports by severity then oldest, help newest first
+const rank = x => (x.status === 'done' || closed(x)) ? 2 : x.need && isSos(x) || x.severity === 'critical' ? 0 : 1;
 const EMPTY = `<section class="empty"><div class="halo"></div><p class="kicker">शांत · All calm</p>
   <h2><em>No riders</em> waiting.</h2><p class="mr" lang="mr">सध्या कोणीही मदतीची वाट पाहत नाही.</p>
   <p>No riders waiting. Requests from the Sobat voice agent appear here with the rider's own words.</p></section>`;
@@ -73,12 +64,12 @@ const EMPTY = `<section class="empty"><div class="halo"></div><p class="kicker">
 function render() {
   drawPillar(pins());
   const help = board.help.filter(mine), reports = board.reports.filter(mine);
-  const open = help.filter(h => h.status !== 'done').length, rep = reports.filter(r => r.status !== 'fixed').length;
+  const open = help.filter(h => h.status !== 'done').length, rep = reports.filter(r => !closed(r)).length;
   $('#count-help').textContent = open; $('#count-rep').textContent = rep;
   $('.c-help').classList.toggle('on', open > 0); $('.c-rep').classList.toggle('on', rep > 0);
   $('#count-tix').textContent = board.tickets.count || 0; $('#count-rev').textContent = '₹' + (board.tickets.revenue_inr || 0);
   const items = [...help.map(h => ({ x: h, c: helpCard(h) })), ...reports.map(r => ({ x: r, c: reportCard(r) }))]
-    .sort((a, b) => rank(a.x) - rank(b.x) || b.x.created - a.x.created);
+    .sort((a, b) => rank(a.x) - rank(b.x) || (SEV[b.x.severity] ?? -1) - (SEV[a.x.severity] ?? -1) || (a.x.severity ? a.x.created - b.x.created : b.x.created - a.x.created));
   $('#queue').innerHTML = items.map(i => i.c).join('') || EMPTY;
 }
 
@@ -86,7 +77,7 @@ async function poll() {
   try {
     const r = await fetch('/api/board'); if (!r.ok) throw 0;
     board = await r.json(); $('#offline').hidden = true;
-    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply, h.heard, h.language]), board.reports.map(r => [r.id, r.status, r.heard]), board.tickets.count]);
+    const s = JSON.stringify([board.help.map(h => [h.id, h.status, h.reply, h.heard, h.language, h.guard]), board.reports.map(r => [r.id, r.status, r.heard, r.riders]), board.tickets.count]);
     if (s !== sig && !recording) { sig = s; render(); }
   } catch { $('#offline').hidden = false; }
 }
@@ -133,6 +124,7 @@ async function reply(id, { text, audio }) {
   sig = ''; poll();
 }
 
+RS.refresh = () => { sig = ''; poll(); };
 (async () => {
   STATIONS = (await (await fetch('/api/stations')).json()).stations;
   const sel = $('#only');
