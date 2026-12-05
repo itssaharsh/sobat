@@ -196,3 +196,4 @@ aside { padding: 74px 0 24px; display: flex; flex-direction: column; gap: 14px; 
 .chat > .card.inchat { align-self: stretch; flex: none; margin: 4px 0; }
 #replay-note { background: var(--pink-soft); color: #8c0d51; padding: 5px 12px; border-radius: 14px; font-size: 13px; }
 #replay-note:before { content: "▶ "; }
+.sent-as { margin: 8px 0 2px; font-size: 15px; color: var(--ink); } .sent-as span { display: block; font: 700 11px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #8a8576; }

@@ -127,6 +127,7 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
   } else if (a.type === 'help') {
     card(`<div class="kick"><span>मदत · Help</span><span>${esc(d.request_id)}</span></div>
       <h3>Guards at ${esc(d.station)} have your request</h3>
+      ${d.need ? `<p class="sent-as"><span>Their screen shows</span>${[d.need, d.wearing && 'wearing ' + d.wearing, d.destination && 'going to ' + d.destination].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
       <p class="status" data-help="${esc(d.request_id)}">Waiting for a guard to accept</p>`, 'help');
     if (!replay) watch();
   } else if (a.type === 'report') {

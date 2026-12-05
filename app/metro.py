@@ -141,6 +141,7 @@ def request_help(session, station, need, wearing=None, destination=None, languag
                  "need": need, "wearing": wearing, "destination": destination, "language": language,
                  "heard": heard, "photo": photo, "status": "waiting", "created": time.time(), "reply": None}
     return {"request_id": rid, "station": s["name"], "status": "waiting",
+            "need": need, "wearing": wearing, "destination": destination,
             "note": "The guards' screen at this station shows the request now."}
 
 

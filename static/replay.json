@@ -24,7 +24,10 @@
       "request_id": "HELP-13B182",
       "station": "District Court (Pink Line)",
       "status": "waiting",
-      "note": "The guards' screen at this station shows the request now."
+      "note": "The guards' screen at this station shows the request now.",
+      "need": "Wheelchair assistance for elderly lady",
+      "wearing": "Blue saree",
+      "destination": "Aundh"
      }
     }
    ],
