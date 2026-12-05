@@ -5,10 +5,10 @@
 .dep-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 2px solid var(--sign-2); }
 .dep-row:first-child { border-top: 0; }
 .dep-to b { display: block; font: 400 24px/1.1 var(--font-display); }
-.dep-to i, .dep-t i { display: block; font: 600 12px var(--font-body); font-style: normal; color: #B9BDC4; }
+.dep-to i, .dep-t i { display: block; font: 600 13px var(--font-body); font-style: normal; color: #B9BDC4; }
 .dep-t { text-align: right; flex: none; }
 .dep-t > span { font: 700 34px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #FFB000; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .dep-t.soon > span { color: #fff; }
 .dep-end { font: 400 17px var(--font-display); color: #B9BDC4; }
-.dep-note { margin: 0; padding: 6px 14px; border-top: 2px solid var(--sign-2); font: 600 11px var(--font-body); color: #B9BDC4; }
+.dep-note { margin: 0; padding: 6px 14px; border-top: 2px solid var(--sign-2); font: 600 13px var(--font-body); color: #B9BDC4; }
 @media (max-width: 700px) { .dep { margin: 10px 0; } .dep-to b { font-size: 20px; } .dep-t > span { font-size: 28px; } }

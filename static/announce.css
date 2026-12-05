@@ -33,6 +33,6 @@
 #ann-list article { padding: 10px 16px; border-bottom: 1px solid var(--rule, #D3CFC5); border-left: 8px solid var(--pink, #D4137A); }
 #ann-list article.delay { border-left-color: #F2A900; }
 #ann-list article.emergency { border-left-color: var(--sos, #C4221F); }
-#ann-list .a-meta { font: 600 12px var(--font-body, 'Mukta', sans-serif); color: var(--mute, #6B6F76); text-transform: uppercase; }
+#ann-list .a-meta { font: 600 13px var(--font-body, 'Mukta', sans-serif); color: var(--mute, #6B6F76); text-transform: uppercase; }
 #ann-list p { margin-top: 3px; font: 400 17px/1.35 var(--font-body, 'Mukta', sans-serif); }
 #ann-list p:first-of-type { font-family: var(--font-display, serif); font-size: 19px; }

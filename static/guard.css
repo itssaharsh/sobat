@@ -24,7 +24,7 @@ button, input, select { font: inherit; }
 .g-steps li { padding: 8px 8px 8px 34px; position: relative; font: 400 14px/1.25 var(--fd); border-left: 2px solid var(--ink); counter-increment: s; }
 .g-steps li:first-child { border-left: 0; }
 .g-steps li:before { content: counter(s); position: absolute; left: 8px; top: 9px; width: 20px; height: 20px; background: var(--pink); color: #fff; font: 800 13px/20px var(--fb); text-align: center; }
-.g-steps small { display: block; font: 700 12px var(--fb); color: var(--mute); }
+.g-steps small { display: block; font: 700 13px var(--fb); color: var(--mute); }
 .g-empty { padding: 30px 20px; text-align: center; background: var(--plate); border: 2px solid var(--ink); }
 .g-empty b { display: block; font: 400 26px var(--fd); margin-bottom: 4px; }
 .g-empty span { color: var(--mute); }
@@ -40,9 +40,9 @@ button, input, select { font: inherit; }
 .g-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 16px; color: var(--ink-2); }
 .g-meta b { font-size: 13px; color: var(--mute); margin-right: 4px; }
 .g-said { background: var(--paper); border-left: 6px solid var(--ink); padding: 10px 12px; font-size: 19px; line-height: 1.4; }
-.g-said small { display: inline-block; margin-left: 6px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 12px var(--fb); vertical-align: 2px; }
+.g-said small { display: inline-block; margin-left: 6px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 13px var(--fb); vertical-align: 2px; }
 .g-sent { background: var(--sign); color: #fff; padding: 10px 12px; font-size: 17px; line-height: 1.4; }
-.g-sent b { display: block; font-size: 12px; opacity: .75; }
+.g-sent b { display: block; font-size: 13px; opacity: .75; }
 .g-go { padding: 16px; border: 0; background: var(--ink); color: #fff; font: 800 20px var(--fb); cursor: pointer; }
 .g-go small { display: block; font: 400 15px var(--fd); opacity: .85; }
 .g-mic { display: flex; align-items: center; gap: 14px; padding: 12px; border: 0; background: var(--pink); color: #fff; text-align: left; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -55,3 +55,15 @@ button, input, select { font: inherit; }
 .g-row .g-done { background: var(--ok); border-color: var(--ok); color: #fff; }
 .g-card.sending { opacity: .6; pointer-events: none; }
 .g-note { font-size: 14px; color: var(--mute); }
+
+/* calm pass: 17px body, 8/16/24/32 spacing, nothing under 13px */
+body { font-size: 17px; line-height: 1.5; }
+.g-setup { margin: 16px; padding: 24px; gap: 16px; }
+.g-steps { margin: 16px 0 24px; }
+.g-steps li { padding: 8px 8px 8px 36px; font-size: 15px; }
+.g-steps small { font-size: 13px; }
+.g-card { padding: 16px 16px 24px; gap: 16px; margin-bottom: 24px; }
+.g-kick { font-size: 14px; }
+.g-meta { font-size: 16px; gap: 8px 16px; }
+.g-said, .g-sent { padding: 12px 16px; }
+.g-fine, .g-note { font-size: 14px; }
