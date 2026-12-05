@@ -43,6 +43,11 @@ def gate():
     return FileResponse(STATIC / "gate.html")
 
 
+@app.get("/guard")
+def guard_page():
+    return FileResponse(STATIC / "guard.html")
+
+
 @app.get("/both")
 def both():
     return FileResponse(STATIC / "both.html")
@@ -172,6 +177,7 @@ async def help_reply(rid: str, text: str = Form(None), audio: UploadFile = File(
 class Update(BaseModel):
     status: str
     reply: str | None = None
+    guard: str | None = None  # the guard handset (/guard) claims a request by name
 
 
 @app.post("/api/help/{rid}")
@@ -179,6 +185,11 @@ def update_help(rid: str, body: Update):
     h = metro.HELP.get(rid)
     if not h or body.status not in ("accepted", "done"):
         raise HTTPException(404, "no such request")
+    guard = (body.guard or "").strip()[:40]
+    if body.status == "accepted" and guard:
+        if h.get("guard") and h["guard"] != guard and h["status"] != "done":
+            raise HTTPException(409, f"already taken by {h['guard']}")  # two guards must not both walk over
+        h["guard"] = guard
     h["status"] = body.status
     if body.reply:
         h["reply"] = body.reply[:300]

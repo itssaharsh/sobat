@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobat · Guard</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/guard.css">
+<script type="module" src="/static/guard.js"></script>
+</head>
+<body>
+<header class="g-top">
+  <a class="g-brand" href="/"><span>स</span>Sobat · रक्षक · Guard</a>
+  <span id="g-live" class="g-live" hidden>● ड्युटीवर · On duty</span>
+</header>
+
+<section id="setup" class="g-setup">
+  <h1>ड्युटी सुरू करा<small>Start your shift</small></h1>
+  <label>स्टेशन · Station<select id="g-station"></select></label>
+  <label>तुमचे नाव · Your name<input id="g-name" autocomplete="name" placeholder="उदा. सुनील · e.g. Sunil" maxlength="40"></label>
+  <button id="g-start" class="g-primary">ड्युटी सुरू · Go on duty</button>
+  <p class="g-fine">नवीन विनंती आल्यावर फोन वाजेल आणि कंप पावेल. · The phone rings and vibrates when a rider asks for help at your station.</p>
+</section>
+
+<main id="duty" hidden>
+  <p class="g-where"><b id="g-where"></b> · <span id="g-who"></span> <button id="g-end" class="g-link">शिफ्ट संपवा · End shift</button></p>
+  <ol class="g-steps"><li>प्रवासी मदत मागतो<small>A rider asks</small></li><li>"मी जातो" दाबा<small>Tap I'll go</small></li><li>धरून मराठीत बोला<small>Hold, speak Marathi</small></li></ol>
+  <div id="g-list" aria-live="polite"></div>
+</main>
+</body>
+</html>

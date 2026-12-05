@@ -164,3 +164,21 @@ Station names, positions and entrances: © OpenStreetMap contributors, ODbL. Rou
 Planned before 5 Dec (the idea and data checks). All code was written on 5 Dec 2026, after the build window opened, solo, beginning on a moving Pink Line train. The first commit is `7502f97`.
 
 The registered stage-1 idea was the guard-assistance request alone; on 5 Dec the organisers on site confirmed that widening it to the whole line, and writing the code with an AI coding assistant (Claude Code), were allowed. Inside the product, every model call is Gemini, through the Gemini API (google-genai SDK) on Vertex AI with the event's cloud credits; the same code runs on a Google AI Studio key (see Run locally).
+
+## API (what each screen calls)
+
+| Who | Method and path | What it does |
+|---|---|---|
+| Rider | `POST /api/talk` (form: session, station, text or audio, photo) | One Gemini turn: hears, picks a tool, acts, answers in the rider's language |
+| Rider | `POST /api/orders/{id}/pay` | Sandbox payment; issues HMAC-signed QR tickets |
+| Rider | `GET /api/me/{session}` | The rider's own requests and reports, with the guard's reply |
+| Rider | `GET /api/departures?station=` | Next trains both ways (scheduled timetable) |
+| Rider | `GET /api/announcements?station=&since=` | Staff announcements in mr/hi/en |
+| Guard handset `/guard` and staff screen `/staff` | `GET /api/board` | Open help requests, reports, ticket counts |
+| Guard | `POST /api/help/{id}` `{status: "accepted"\|"done", guard}` | Claim a request by name (409 if another guard has it), or close it |
+| Guard | `POST /api/help/{id}/reply` (form: audio or text) | The guard's Marathi reply, turned into the rider's language by Gemini |
+| Staff | `POST /api/reports/{id}` `{status}` | Acknowledge or fix a problem report |
+| Staff | `POST /api/announce` (form: text or audio, station, kind) | Announcement to riders, translated to mr/hi/en |
+| Gate `/gate` | `POST /api/tickets/scan` `{code, station, direction}` | Entry or exit check of a signed ticket |
+| WhatsApp | `POST /api/whatsapp/webhook` | Twilio or Meta WhatsApp messages into the same agent; `/wa` simulates it |
+| Anyone | `GET /api/health`, `GET /api/health/gemini` | Liveness and a real Gemini round trip |
