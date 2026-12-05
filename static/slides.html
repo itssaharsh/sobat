@@ -69,7 +69,7 @@ p,li{font-size:2.5cqw;line-height:1.4}
   <div><b>Audio</b><span>Gemini hears the rider directly. No separate speech-to-text.</span></div>
   <div><b>Vision</b><span>A photo of the problem is read in the same call.</span></div>
   <div><b>Tools</b><span>Function calling: plan, buy, pay, call guard, report, station info.</span></div>
-  <div><b>Speech</b><span>Cloud Text-to-Speech Chirp 3 HD replies in the rider's language.</span></div>
+  <div><b>Speech</b><span>Cloud Text-to-Speech Chirp 3 HD replies in the rider's language. Live mode: Gemini Live, both ways, first sound in about 1 s.</span></div>
   <div><b>Second agent</b><span>A guard's Marathi voice reply becomes the rider's language.</span></div>
   <div><b>Cloud Run</b><span>Gemini 3.5 Flash on Vertex AI, asia-south1, with fallback routes.</span></div>
  </div>
@@ -102,7 +102,7 @@ p,li{font-size:2.5cqw;line-height:1.4}
   <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges" class="segno"><path fill="#fff" d="M0 0h35v35h-35z"/><path class="qrline" stroke="#1d1a24" d="M1 1.5h7m3 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h7m-33 1h1m5 0h1m3 0h1m1 0h6m3 0h1m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h6m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m3 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h4m1 0h3m2 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m3 0h2m2 0h1m2 0h3m-24 1h1m1 0h5m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m2 0h5m-31 1h1m3 0h2m2 0h3m5 0h1m2 0h1m1 0h3m2 0h2m1 0h4m-31 1h1m1 0h1m1 0h3m2 0h2m2 0h1m2 0h1m1 0h2m6 0h1m1 0h2m-32 1h1m2 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h3m2 0h2m2 0h4m-32 1h2m1 0h1m2 0h6m6 0h1m3 0h1m1 0h1m3 0h2m1 0h2m-30 1h3m3 0h3m1 0h4m3 0h5m1 0h2m2 0h3m-31 1h1m3 0h1m1 0h1m1 0h3m4 0h3m1 0h1m2 0h4m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h1m1 0h1m1 0h2m3 0h1m2 0h5m1 0h6m-31 1h1m2 0h5m2 0h1m2 0h2m2 0h4m2 0h3m1 0h2m3 0h1m-33 1h1m8 0h4m4 0h1m1 0h1m1 0h3m1 0h3m1 0h2m1 0h1m-31 1h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h2m2 0h5m1 0h1m-29 1h2m1 0h1m4 0h2m1 0h1m3 0h2m2 0h1m1 0h2m1 0h6m-32 1h2m4 0h3m3 0h5m2 0h3m2 0h2m1 0h3m-30 1h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m2 0h1m2 0h1m1 0h1m2 0h3m1 0h4m1 0h2m5 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h2m1 0h1m2 0h1m1 0h1m5 0h1m3 0h2m2 0h4m-33 1h1m2 0h1m1 0h3m2 0h1m1 0h1m2 0h4m1 0h1m3 0h6m1 0h2m-25 1h1m10 0h1m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h4m1 0h2m2 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h1m2 0h1m2 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m4 0h2m3 0h2m1 0h1m1 0h1m2 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m4 0h1m1 0h1m2 0h2m2 0h2m1 0h2m-31 1h1m5 0h1m3 0h1m2 0h1m2 0h1m1 0h4m1 0h1m4 0h3m-31 1h7m1 0h1m2 0h3m2 0h5m2 0h2m1 0h2m1 0h1m1 0h1"/></svg></div>
   <div><h2>Say it once.</h2>
    <p class="url" style="margin-top:2cqw">sobat-1063976633663<br>.asia-south1.run.app</p>
-   <p class="url pink">/staff &nbsp;for the guards' screen</p>
+   <p class="url pink">/both &nbsp;rider and guard side by side</p>
    <p class="sub" style="margin-top:1cqw;font-size:2.2cqw">github.com/itssaharsh/sobat</p></div>
  </div>
 </section>
