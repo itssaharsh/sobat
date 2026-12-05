@@ -22,7 +22,7 @@ function paint(id, t) {
 
 function adopt(c) {
   const id = c.querySelector('img[alt^="QR ticket "]')?.alt.slice(10);
-  if (!id || c.dataset.tid) return;
+  if (!id || c.dataset.tid || c.dataset.replay) return;
   c.dataset.tid = id;
   const w = read();
   if (!w[id]) { w[id] = { id, html: c.outerHTML, at: Date.now() }; write(w); }

@@ -125,6 +125,7 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
       const el = document.createElement('div');
       el.innerHTML = ticketHTML(t, n - 1 - k, n, qr[t.id]);
       const node = el.firstElementChild; node.style.animationDelay = `${0.35 * k}s`;
+      if (replay) node.dataset.replay = 1;  // the recorded demo ticket is not the rider's: the wallet must not save or poll it
       results.prepend(node);
     });
   } else if (a.type === 'help') {
