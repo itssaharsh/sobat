@@ -41,7 +41,7 @@ function helpCard(h) {
     <p class="said">“${esc(h.heard)}”${h.language ? `<small>${esc(h.language)}</small>` : ''}</p>
     ${h.photo ? `<img class="ph" alt="rider's photo" src="${h.photo}">` : ''}
     ${h.reply ? `<p class="sent"><b>Sent to rider (in their language)</b>“${esc(h.reply)}”</p>` : ''}
-    ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button>`}
+    ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`}
     <div class="row">
       ${h.status === 'waiting' ? `<button class="btn" data-act="accepted">Accept</button>` : ''}
       ${done ? '<span class="done">Done</span>' : `<button class="btn ghost" data-act="done">Done</button>`}
@@ -87,6 +87,8 @@ async function poll() {
 }
 
 document.addEventListener('click', async e => {
+  const tr = e.target.closest('[data-type-reply]');
+  if (tr) { const t = prompt('Reply to the rider (Marathi, Hindi or English)'); if (t?.trim()) reply(tr.closest('.card').dataset.id, { text: t.trim() }); return; }
   const b = e.target.closest('[data-act],[data-ract]'); if (!b) return;
   const card = b.closest('.card');
   const url = b.dataset.act ? `/api/help/${card.dataset.id}` : `/api/reports/${card.dataset.rid}`;

@@ -2,8 +2,9 @@
 
 Usage: python3 eval/run_eval.py http://127.0.0.1:8090   -> prints a table and writes eval/results.json
 A case passes when the first tool the agent calls, and each expected field, match.
+Times are the server's own turn time (Gemini calls and tools), so the rider's network is not counted.
 """
-import json, mimetypes, sys, time, urllib.request, uuid
+import json, mimetypes, re, sys, time, urllib.request, uuid
 from pathlib import Path
 
 BASE = sys.argv[1].rstrip("/")
@@ -24,6 +25,8 @@ def post(fields, files=()):
 
 
 def check(exp, r):
+    if exp["tool"] is None:  # the agent should ask first, not act
+        return (not r["trace"]), ("called " + r["trace"][0]["tool"]) if r["trace"] else ""
     if not r["trace"]:
         return False, "no tool"
     t = r["trace"][0]
@@ -40,7 +43,13 @@ def check(exp, r):
         return False, f"need {a.get('need')}"
     if "category" in exp and a.get("category") != exp["category"]:
         return False, f"category {a.get('category')}"
+    if t["tool"] == "call_guard" and PROMISE.search(r.get("reply") or ""):
+        return False, "promised a time or an action: " + PROMISE.search(r["reply"]).group(0)
     return True, ""
+
+
+# the agent must not promise what staff will do or when (Marathi, Hindi, English)
+PROMISE = re.compile(r"soon|shortly|will arrive|minute|will come|will bring|on (?:the|their) way|लवकर|मिनिट|येईल|येतील|आणतील|जल्द|मिनट|आएगा|आएंगे|आ रहे|ले आएंगे", re.I)
 
 
 cases = json.loads((HERE / "cases.json").read_text())
@@ -57,7 +66,7 @@ for c in cases:
     ok, why = check(c["expect"], r)
     kind = ("voice-synthetic" if c.get("source", "").startswith("tts") else "voice") if c.get("audio") else "typed"
     rows.append({"id": c["id"], "kind": kind, "ok": ok, "why": why,
-                 "heard": r.get("heard"), "s": round(time.time() - t0, 1)})
+                 "heard": r.get("heard"), "s": round((r.get("ms") or 0) / 1000, 1), "wall_s": round(time.time() - t0, 1)})
     print(f"{'PASS' if ok else 'FAIL'}  {c['id']:<16} {rows[-1]['s']:>5}s  {why}")
 for kind in ("typed", "voice", "voice-synthetic"):
     k = [x for x in rows if x["kind"] == kind]

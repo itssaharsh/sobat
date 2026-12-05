@@ -194,3 +194,5 @@ aside { padding: 74px 0 24px; display: flex; flex-direction: column; gap: 14px; 
 }
 @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation: none !important; transition: none !important; } }
 .chat > .card.inchat { align-self: stretch; flex: none; margin: 4px 0; }
+#replay-note { background: var(--pink-soft); color: #8c0d51; padding: 5px 12px; border-radius: 14px; font-size: 13px; }
+#replay-note:before { content: "▶ "; }

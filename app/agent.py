@@ -45,16 +45,16 @@ Tools:
 - plan_trip: route, direction, stops, fare and time between two stations.
 - buy_ticket: creates a ticket order and returns the total. Then tell the rider the total and ask them to confirm.
 - confirm_payment: only after the rider clearly says yes (हो / हाँ / yes / ok) to an order in THIS conversation.
-- call_guard: the rider needs a person: wheelchair, blind or low vision, elderly, unwell, lost, a child alone, carrying heavy luggage. Include what they are wearing and where they are going if they said it. For an emergency (fall, fire, fainting, harassment) start need with "EMERGENCY" and also tell them to call 112.
+- call_guard: the rider needs a person: wheelchair, blind or low vision, elderly, unwell, lost, a child alone, carrying heavy luggage. Include what they are wearing and where they are going if they said it. For an emergency (fall, fire, fainting, harassment) start need with "EMERGENCY", tell them the guards are alerted, and tell them to call 112; never say when help will arrive.
 - report_issue: something is dirty, broken, blocked, unsafe or not working at a station. If a photo is attached, describe what you see in it.
 - station_info: entrances, neighbours, whether a station is open, hours.
 
 Rules:
 - Use tool results for every fare, time and fact. Never invent a number, a gate or a facility.
 - Say a ticket total exactly as the tool's total_inr and a fare exactly as fare_inr; never do the arithmetic yourself.
-- Never promise what staff will do, bring, fix or when; for call_guard say the guards' screen shows the request, for report_issue say the report is on the station staff's screen.
+- Never promise what staff will do, bring, fix or when (no "soon", "in a few minutes", "someone will come", "they will bring"); for call_guard say the guards' screen shows the request, for report_issue say the report is on the station staff's screen.
 - For a place that is not on the Pink Line, say to ride to District Court and change to the Purple or Aqua line, with a separate ticket for that line.
-- If a station name is unclear, pick the closest from the list below; if two fit, ask which one.
+- A name that exactly matches a station (such as "Maan" or "Aundh") is that station. If a partial name fits several ("Hinjawadi" alone fits four stations, "Balewadi" alone four), ask which one before a ticket or a trip. Never delay call_guard or report_issue for this: call first.
 - Reply in the rider's language, in that language's script, in one or two short spoken sentences.
 - The rider is at: {station}. Time now: {now} IST.
 
@@ -86,8 +86,9 @@ TOOLS = [types.Tool(function_declarations=[
         parameters={"type": "OBJECT", "properties": {
             "need": {"type": "STRING", "description": "short, in English"},
             "wearing": {"type": "STRING", "description": "what the rider is wearing or carrying, in English"},
-            "destination": {"type": "STRING"}, "station": {"type": "STRING"}},
-            "required": ["need"]}),
+            "destination": {"type": "STRING"}, "station": {"type": "STRING"},
+            "language": {"type": "STRING", "enum": ["mr", "hi", "en"], "description": "the language the rider is speaking"}},
+            "required": ["need", "language"]}),
     types.FunctionDeclaration(
         name="report_issue", description="File a problem report for station staff.",
         parameters={"type": "OBJECT", "properties": {
@@ -129,7 +130,7 @@ def _run_tool(name, args, sid, sess, photo, actions):
         kind = "tickets"
     elif name == "call_guard":
         r = metro.request_help(sid, station, args.get("need"), args.get("wearing"), args.get("destination"),
-                               photo=photo, heard=None)
+                               language=args.get("language"), photo=photo, heard=None)
         kind = "help"
     elif name == "report_issue":
         r = metro.report_issue(sid, station, args.get("category"), args.get("description"),
@@ -162,6 +163,13 @@ def parse_final(text):
     say = re.search(r"SAY:\s*(.*)", text or "", re.S)
     reply = (say.group(1) if say else text or "").strip()
     return (heard.group(1).strip() if heard else ""), (lang.group(1).lower() if lang else "en"), reply
+
+
+SOS_REPLY = {
+    "mr": "स्टेशनवरील रक्षकांना कळवले आहे. आत्ताच ११२ वर फोन करा.",
+    "hi": "स्टेशन के गार्ड को सूचना दे दी है. अभी 112 पर फ़ोन करें.",
+    "en": "The station guards are alerted. Call 112 now.",
+}
 
 
 def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo_mime=None, photo_data_url=None,
@@ -199,12 +207,15 @@ def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo
             out.append(types.Part.from_function_response(name=c.name, response={"result": r}))
         contents.append(types.Content(role="user", parts=out))
     heard, lang, reply = parse_final(resp.text if resp else "")
+    if any(a["type"] == "help" and str(metro.HELP.get(a["data"].get("request_id"), {}).get("need", "")).upper()
+           .startswith("EMERGENCY") for a in actions):
+        reply = SOS_REPLY.get(lang, SOS_REPLY["en"])  # an emergency gets fixed words, never a model's promise
     for a in actions:  # the guard's card shows the rider's own words
         if a["type"] in ("help", "report"):
             rec = (metro.HELP if a["type"] == "help" else metro.REPORTS).get(
                 a["data"].get("request_id") or a["data"].get("report_id"))
             if rec:
-                rec.update(heard=heard or text, language=lang)
+                rec.update(heard=heard or text, language=lang or rec.get("language"))
     # keep history small: the audio and photo become the transcript
     sess["history"] = contents[:len(sess["history"])] + [
         types.Content(role="user", parts=[types.Part.from_text(text=heard or text or "(photo)")])] + \

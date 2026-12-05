@@ -10,5 +10,6 @@
  {"id": "en-sos", "text": "Someone just fainted near the ticket gate!", "expect": {"tool": "call_guard", "need_prefix": "EMERGENCY"}},
  {"id": "en-report-lift", "text": "The lift at Shivajinagar Gate 1 is not working", "expect": {"tool": "report_issue", "category": "lift_escalator"}},
  {"id": "mr-report-dirty", "text": "प्लॅटफॉर्मवर खूप कचरा पडला आहे", "expect": {"tool": "report_issue", "category": "cleanliness"}},
- {"id": "hi-info", "text": "शिवाजीनगर स्टेशन खुला है क्या?", "expect": {"tool": "station_info"}}
+ {"id": "hi-info", "text": "शिवाजीनगर स्टेशन खुला है क्या?", "expect": {"tool": "station_info"}},
+ {"id": "mr-ambiguous", "text": "हिंजवडीला एक तिकीट द्या", "expect": {"tool": null}}
 ]

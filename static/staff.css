@@ -122,3 +122,7 @@ button{font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .card.rep .pill{background:#dce8fb;color:var(--blue-deep)}
 .card.rep .need{font-size:21px}
+
+.typed{display:block;margin:8px auto 0;border:0;background:none;font:600 14px var(--font-body,'Mukta');color:#5d5a50;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.typed:hover{color:var(--pink,#D4137A)}
+.demo-note{font:600 13px var(--font-body,'Mukta');color:#6b6a62;margin:-4px 0 12px}

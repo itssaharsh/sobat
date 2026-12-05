@@ -1,6 +1,6 @@
 # Sobat: say it once, and the Pune Metro answers in your language
 
-**Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Say "my grandmother is in a wheelchair, blue saree, going to Aundh" in Hindi: the guards' screen shows the need, the clothing and the destination, a guard answers in Marathi, and the rider hears the answer in Hindi. The same sentence-in, action-out loop buys the ticket, plans the trip, files a photo report and answers about the station, and every reply is spoken in the rider's own language. Built solo, on 5 Dec 2026, on a moving Pink Line train, for GDG Pune "Build with Gemini: Pune Metro Edition".
+**Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Say "my grandmother is in a wheelchair, blue saree, going to Aundh" in Hindi: the guards' screen shows the need, the clothing and the destination, a guard answers in Marathi, and the rider hears the answer in Hindi. The same sentence-in, action-out loop buys the ticket, plans the trip, files a photo report and answers about the station, and every reply is spoken in the rider's own language. Built solo on 5 Dec 2026 for GDG Pune "Build with Gemini: Pune Metro Edition", begun on a moving Pink Line train.
 
 Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways and calls the same tools mid-sentence (first spoken audio about 1 s after a request, measured on Cloud Run on 5 Dec).
 
@@ -8,6 +8,7 @@ Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways 
 
 - Rider: https://sobat-1063976633663.asia-south1.run.app
 - Staff screen: https://sobat-1063976633663.asia-south1.run.app/staff
+- Both at once (rider phone beside the guards' screen, for one person on a laptop): https://sobat-1063976633663.asia-south1.run.app/both
 - Code: https://github.com/itssaharsh/sobat
 
 Open the rider page on a phone, hold the mic and say anything. Keep /staff open on a second screen to watch requests land.
@@ -137,6 +138,8 @@ State is in memory, so keep a single instance.
 | Live train positions and next-train times | Needs the operator's feed |
 | Seat- and coach-level crowding | Needs coach sensors or CCTV |
 | Purple and Aqua lines | This build covers the Pink Line only; other lines need their own station and fare data |
+| Staff sign-in, one screen per station, and photos kept only until a request is closed | Today `/staff` is one open demo board for the whole line, so judges can watch requests land |
+| Recordings from real riders in the eval | Today's spoken cases are synthetic voices with noise |
 | Kiosk mode and guard handsets | Built for a phone and a staff screen first; the agent and tools are the same |
 | A station "prop hunt" exploration game for first-time riders | Out of scope for a one-day build |
 
@@ -146,6 +149,6 @@ Station names, positions and entrances: © OpenStreetMap contributors, ODbL. Rou
 
 ## Built on 5 Dec 2026
 
-Planned before 5 Dec (the idea and data checks). All code was written on 5 Dec 2026, after the build window opened, solo, on a moving Pink Line train. The first commit is `7502f97`.
+Planned before 5 Dec (the idea and data checks). All code was written on 5 Dec 2026, after the build window opened, solo, beginning on a moving Pink Line train. The first commit is `7502f97`.
 
-The code was written with an AI coding assistant (Claude Code). Inside the product, every model call is Gemini.
+The registered stage-1 idea was the guard-assistance request alone; on 5 Dec the organisers on site confirmed that widening it to the whole line, and writing the code with an AI coding assistant (Claude Code), were allowed. Inside the product, every model call is Gemini, through the Gemini API (google-genai SDK) on Vertex AI with the event's cloud credits; the same code runs on a Google AI Studio key (see Run locally).

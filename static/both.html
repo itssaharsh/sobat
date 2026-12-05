@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobat: the rider and the guard, side by side</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --cream: #F4ECDC; --cream-hi: #FBF6EA; --cream-lo: #E6DAC2; --ink: #1B2230; --blue: #1D4C9C; --pink: #D4137A; --basalt: #27302E; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'Mukta', system-ui, sans-serif; color: var(--ink); height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+  background: radial-gradient(1200px 700px at 30% 0%, var(--cream-hi), var(--cream) 60%, var(--cream-lo)); }
+header { display: flex; align-items: baseline; gap: 28px; padding: 14px 28px 10px; flex-wrap: wrap; }
+h1 { font: 400 30px/1.1 'Tiro Devanagari Marathi', serif; color: var(--blue); white-space: nowrap; }
+h1 em { color: var(--pink); font-style: normal; }
+ol { display: flex; gap: 22px; padding: 0; list-style: none; counter-reset: s; font-size: 15px; color: #4a4a44; flex-wrap: wrap; }
+ol li { counter-increment: s; display: flex; gap: 8px; align-items: baseline; }
+ol li:before { content: counter(s); font: 800 12px 'Mukta'; color: #fff; background: var(--pink); border-radius: 50%; width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; }
+main { display: grid; grid-template-columns: 410px 1fr; gap: 22px; padding: 4px 22px 22px; min-height: 0; }
+.side { display: flex; flex-direction: column; min-height: 0; }
+.side b { font: 700 12px 'Mukta'; letter-spacing: .14em; text-transform: uppercase; color: #6b6a62; margin: 0 0 6px 6px; }
+.phone { width: 410px; flex: 1; min-height: 0; border-radius: 40px; padding: 10px; background: #111; box-shadow: 0 30px 60px -20px rgba(27,34,48,.55); }
+.phone iframe { width: 100%; height: 100%; border: 0; border-radius: 30px; background: var(--cream); }
+.desk { flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(27,34,48,.5), 0 0 0 1px rgba(0,0,0,.08); }
+.desk iframe { width: 100%; height: 100%; border: 0; }
+@media (max-width: 900px) { body { height: auto; overflow: auto; } main { grid-template-columns: 1fr; } .phone { width: 100%; height: 760px; flex: none; } .desk { height: 760px; flex: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sobat: <em>the rider and the guard,</em> side by side</h1>
+  <ol>
+    <li>On the phone, tap the first “Try these” (or hold the mic and speak).</li>
+    <li>The request lands on the guard’s screen.</li>
+    <li>On the card, hold the mic and answer in Marathi, or type.</li>
+    <li>The phone shows and speaks the answer in the rider’s language.</li>
+  </ol>
+</header>
+<main>
+  <section class="side"><b>Rider · प्रवासी</b><div class="phone"><iframe src="/?live=1" title="Sobat rider app" allow="microphone; camera; geolocation; autoplay"></iframe></div></section>
+  <section class="side"><b>Guards at the station · रक्षक</b><div class="desk"><iframe src="/staff" title="Sobat staff screen" allow="microphone; autoplay"></iframe></div></section>
+</main>
+</body>
+</html>

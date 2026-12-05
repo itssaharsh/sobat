@@ -9,7 +9,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from google import genai
 from google.genai import types
 
-from . import agent
+from . import agent, metro
 
 router = APIRouter()
 _clients = {}
@@ -125,6 +125,11 @@ async def _model_to_browser(ws, gs, emit, sid, sess, lock):
                     r = await asyncio.to_thread(agent._run_tool, fc.name, dict(fc.args or {}), sid, sess, None, actions)
                     out.append(types.FunctionResponse(id=fc.id, name=fc.name, response={"result": r}))
                 for a in actions[sent_actions:]:
+                    if a["type"] in ("help", "report") and heard:  # the guard's card shows the rider's own words
+                        rec = (metro.HELP if a["type"] == "help" else metro.REPORTS).get(
+                            a["data"].get("request_id") or a["data"].get("report_id"))
+                        if rec:
+                            rec["heard"] = heard
                     await emit({"type": "action", "action": a})
                 sent_actions = len(actions)
                 await gs.send_tool_response(function_responses=out)

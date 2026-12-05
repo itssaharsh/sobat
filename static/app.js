@@ -91,7 +91,7 @@ function ticketHTML(t, i, n, qrSrc) {
     <div class="kick"><span>Pink Line · तिकीट ${deva(i + 1)}/${deva(n)}</span><span>QR</span></div>
     <div class="tk-route" lang="mr">${esc(t.from_mr || t.from)} → ${esc(t.to_mr || t.to)}<span>${esc(t.from)} → ${esc(t.to)}</span></div>
     <div class="tk-row"><img alt="QR ticket ${esc(t.id)}" src="${qrSrc || `/api/tickets/${encodeURIComponent(t.id)}/qr.svg`}">
-      <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div></div></div></article>`;
+      <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div><div class="tk-id">Sandbox: not valid for travel</div></div></div></article>`;
 }
 
 function renderAction(a, { replay = false, qr = {} } = {}) {
@@ -286,6 +286,7 @@ async function start() {
   sel.addEventListener('change', () => setStation(sel.value));
   buildLine();
   navigator.permissions?.query({ name: 'geolocation' }).then(q => q.state === 'granted' && locate(true)).catch(() => {});
+  if (new URLSearchParams(location.search).has('live')) { $('.staff-link').hidden = true; return; }  // /both embeds the page live, with no replay
   try {
     const rp = await (await fetch('/static/replay.json')).json();
     $('#replay-note').textContent = rp.note; $('#replay-note').hidden = false; $('#clear').hidden = false;

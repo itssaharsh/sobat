@@ -33,6 +33,11 @@ def staff():
     return FileResponse(STATIC / "staff.html")
 
 
+@app.get("/both")
+def both():
+    return FileResponse(STATIC / "both.html")
+
+
 @app.get("/api/stations")
 def stations():
     return {"stations": [{k: s.get(k) for k in ("name", "name_mr", "lat", "lon")} for s in metro.STATIONS],
@@ -107,7 +112,8 @@ def board():
     help_ = sorted(metro.HELP.values(), key=lambda h: -h["created"])
     reps = sorted(metro.REPORTS.values(), key=lambda r: -r["created"])
     paid = [o for o in metro.ORDERS.values() if o["status"] == "paid"]
-    return {"help": help_[:50], "reports": reps[:50],
+    hide = lambda d: {k: v for k, v in d.items() if k != "session"}  # the board never needs rider session ids
+    return {"help": [hide(h) for h in help_[:50]], "reports": [hide(r) for r in reps[:50]],
             "tickets": {"count": sum(o["passengers"] for o in paid), "revenue_inr": sum(o["total_inr"] for o in paid),
                         "recent": [{"id": o["id"], "from": o["trip"]["from"], "to": o["trip"]["to"],
                                     "passengers": o["passengers"], "total_inr": o["total_inr"], "paid": o["paid"]}
