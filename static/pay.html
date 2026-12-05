@@ -30,11 +30,11 @@
 <body>
 <main class="pay">
   <header>तिकीट · Ticket<small>Pune Metro Pink Line</small></header>
-  <div class="sandbox">SANDBOX: no money moves</div>
+  <div class="sandbox" id="banner">SANDBOX: no money moves</div>
   <div class="body" id="box">Loading...</div>
 </main>
 <script>
-const id = decodeURIComponent(location.pathname.split('/').pop());
+const id = decodeURIComponent(location.pathname.split('/')[2]);
 const box = document.getElementById('box');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 function tickets(ids) {
@@ -47,11 +47,18 @@ async function load() {
   box.textContent = '';
   if (!r.ok) { box.append(el('p', 'err', 'No such order. Ask Sobat for a new quote.')); return; }
   const o = await r.json();
+  document.getElementById('banner').textContent = o.banner;
   const route = el('div', 'route'); route.append(o.from, ' ', el('span', '', '→'), ' ', o.to);
   const dl = el('dl');
   [['Riders', o.passengers], ['Fare each', '₹' + o.fare_inr], ['Total', '₹' + o.total_inr]].forEach(([k, v]) => { dl.append(el('dt', '', k), el('dd', '', v)); });
   box.append(route, dl);
   if (o.status === 'paid') { box.append(el('p', 'ok', 'Paid. Tickets are on your WhatsApp thread.'), tickets(o.tickets)); return; }
+  if (o.mode === 'razorpay') {  // pay on Razorpay; tickets appear once the server has verified it, so poll
+    const a = el('a', 'go', `Pay ₹${o.total_inr} via UPI`); a.href = o.pay_url || '#'; a.style.cssText = 'text-align:center;text-decoration:none';
+    box.append(a, el('p', '', 'Waiting for payment confirmation...'));
+    const t = setInterval(async () => { const s = await fetch(`/api/whatsapp/order/${encodeURIComponent(id)}`).then(r => r.json()).catch(() => null); if (s && s.status === 'paid') { clearInterval(t); box.textContent = ''; load(); } }, 3000);
+    return;
+  }
   const b = el('button', 'go', `Pay ₹${o.total_inr} via UPI`);
   const msg = el('p', 'err');
   b.onclick = async () => {

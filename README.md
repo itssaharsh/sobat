@@ -131,6 +131,18 @@ uvicorn app.main:app --port 8090
 
 Cloud Text-to-Speech needs Google Cloud credentials (the Vertex setup); with an AI Studio key, speech falls back to Gemini TTS.
 
+## Payments: sandbox or Razorpay test mode
+
+`PAYMENTS=sandbox` (default) keeps the fake Pay button: no money moves. `PAYMENTS=razorpay` makes every quote carry a Razorpay Payment Link, and tickets are issued only after the server verifies Razorpay's signature (the Pay button and the spoken "हो" can no longer pay). WhatsApp delivers the link and the tickets (`send_whatsapp`); Twilio does no payment.
+
+1. Razorpay dashboard: switch to **Test mode** (top bar), then Account & Settings → **API keys** → Generate. Set `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET`.
+2. Dashboard → Account & Settings → **Webhooks** → Add: URL `https://<your-host>/api/payments/razorpay/webhook`, a secret of your choice (set it as `RAZORPAY_WEBHOOK_SECRET`), events **payment_link.paid** and **payment.captured**.
+3. Set `PAYMENTS=razorpay` and `PUBLIC_BASE_URL=https://<your-host>` (Razorpay needs a public https callback; use a tunnel on a laptop).
+4. Ask for a ticket on WhatsApp, open the link, choose UPI and enter the test UPI id `success@razorpay` (`failure@razorpay` tests a failed payment). Pages are labelled "TEST MODE: no real money" while the key starts with `rzp_test_`.
+5. A `rzp_live_` key makes the app refuse to start unless `PAYMENTS_LIVE=1`.
+
+Note: the rider web page's quote card (`app.js`) still shows the sandbox Pay button; in razorpay mode it gets an error, so riders pay through the WhatsApp link or `/pay/<order>`.
+
 ## Reports and the hand-off to Maha-Metro
 
 Reports go open, triaged, sent_to_authority, acknowledged, assigned, fixed (forward only). Nothing is sent to the authority by default: the rider's and the staff card get "Send to Maha-Metro", which opens a prefilled mailto (official customer-care email) or wa.me link that a person sends. Official channels and sources are in `AUTHORITY` in `app/reports.py` (checked 2026-12-05); no official complaint WhatsApp was found, so none is assumed.

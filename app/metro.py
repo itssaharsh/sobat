@@ -110,7 +110,10 @@ def quote_ticket(session, from_station, to_station, passengers=1):
 _PAY = threading.Lock()  # /pay runs in the threadpool: two taps must not issue two sets of tickets
 
 
-def pay_order(order_id, session=None):
+def pay_order(order_id, session=None, gateway=False):
+    """gateway=True only from a verified payment (app/payments.py); with PAYMENTS=razorpay nothing else may pay."""
+    if not gateway and os.environ.get("PAYMENTS", "").strip().lower() == "razorpay":
+        return {"error": "pay with the Razorpay link sent with the quote"}
     with _PAY:
         return _pay_order(order_id, session)
 
