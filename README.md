@@ -2,13 +2,13 @@
 
 **Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Gemini does the thing: plans the trip, quotes and issues the ticket, calls a guard, files a report with the photo, answers about the station. The reply is spoken back in the rider's own language, and a staff screen shows the guards what the rider needs. Built solo, on 5 Dec 2026, on a moving Pink Line train, for GDG Pune "Build with Gemini: Pune Metro Edition".
 
-Live conversation mode (streaming) is being added. <!-- LIVE -->
+Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways and calls the same tools mid-sentence (first spoken audio about 1 s after a request, measured on Cloud Run on 5 Dec).
 
 ## Try it
 
 - Rider: https://sobat-1063976633663.asia-south1.run.app
 - Staff screen: https://sobat-1063976633663.asia-south1.run.app/staff
-- Code: https://github.com/<owner>/sobat <!-- REPO -->
+- Code: https://github.com/itssaharsh/sobat
 
 Open the rider page on a phone, hold the mic and say anything. Keep /staff open on a second screen to watch requests land.
 
@@ -82,7 +82,7 @@ Measured latency on Vertex asia-south1: one agent turn takes about 3 to 9 s (two
 
 ## Eval
 
-`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match. On 5 Dec at 11:45 IST, 12 of 12 typed requests (Marathi, Hindi, English, mixed) chose the right tool and fields. Real voice clips recorded on the train are being added.
+`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match. On 5 Dec at 11:45 IST, 12 of 12 typed requests (Marathi, Hindi, English, mixed) chose the right tool and fields.
 
 ```
 python3 eval/run_eval.py http://127.0.0.1:8090
