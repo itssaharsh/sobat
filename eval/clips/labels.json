@@ -1,0 +1,83 @@
+[
+ {
+  "id": "v-mr-ticket-3",
+  "audio": "synth/v-mr-ticket-3.mp3",
+  "source": "tts+noise",
+  "said": "शिवाजीनगरची तीन तिकिटं द्या",
+  "expect": {
+   "tool": "buy_ticket",
+   "to": "Shivajinagar",
+   "passengers": 3
+  }
+ },
+ {
+  "id": "v-mr-trip",
+  "audio": "synth/v-mr-trip.mp3",
+  "source": "tts+noise",
+  "said": "हिंजवडी फेज एकला जायला किती वेळ लागेल?",
+  "expect": {
+   "tool": "plan_trip",
+   "to": "Hinjawadi Phase 1"
+  }
+ },
+ {
+  "id": "v-mr-en-mix",
+  "audio": "synth/v-mr-en-mix.mp3",
+  "source": "tts+noise",
+  "said": "बालेवाडी हाय स्ट्रीटला जायचंय, two tickets please",
+  "expect": {
+   "tool": "buy_ticket",
+   "to": "Balewadi High Street",
+   "passengers": 2
+  }
+ },
+ {
+  "id": "v-hi-guard-blind",
+  "audio": "synth/v-hi-guard-blind.mp3",
+  "source": "tts+noise",
+  "said": "मेरे पापा देख नहीं सकते, सफ़ेद कुर्ता पहना है, उन्हें औंध जाना है",
+  "expect": {
+   "tool": "call_guard"
+  }
+ },
+ {
+  "id": "v-hi-emergency",
+  "audio": "synth/v-hi-emergency.mp3",
+  "source": "tts+noise",
+  "said": "जल्दी आइए, यहाँ एक आदमी गिर गया है और बेहोश है",
+  "expect": {
+   "tool": "call_guard",
+   "need_prefix": "EMERGENCY"
+  }
+ },
+ {
+  "id": "v-hinglish-ticket",
+  "audio": "synth/v-hinglish-ticket.mp3",
+  "source": "tts+noise",
+  "said": "Bhaiya University ke do ticket chahiye",
+  "expect": {
+   "tool": "buy_ticket",
+   "to": "University",
+   "passengers": 2
+  }
+ },
+ {
+  "id": "v-en-report",
+  "audio": "synth/v-en-report.mp3",
+  "source": "tts+noise",
+  "said": "The escalator at Wakad Chowk has stopped and people are stuck on it",
+  "expect": {
+   "tool": "report_issue",
+   "category": "lift_escalator"
+  }
+ },
+ {
+  "id": "v-en-guard",
+  "audio": "synth/v-en-guard.mp3",
+  "source": "tts+noise",
+  "said": "My mother uses a wheelchair, she is in a green saree, and she needs to get to Maan",
+  "expect": {
+   "tool": "call_guard"
+  }
+ }
+]

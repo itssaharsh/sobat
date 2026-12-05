@@ -55,10 +55,11 @@ for c in cases:
     t0 = time.time()
     r = post({"session": "eval-" + uuid.uuid4().hex[:8], "station": "District Court (Pink Line)", **({"text": c["text"]} if c.get("text") else {})}, files)
     ok, why = check(c["expect"], r)
-    rows.append({"id": c["id"], "kind": "voice" if c.get("audio") else "typed", "ok": ok, "why": why,
+    kind = ("voice-synthetic" if c.get("source", "").startswith("tts") else "voice") if c.get("audio") else "typed"
+    rows.append({"id": c["id"], "kind": kind, "ok": ok, "why": why,
                  "heard": r.get("heard"), "s": round(time.time() - t0, 1)})
     print(f"{'PASS' if ok else 'FAIL'}  {c['id']:<16} {rows[-1]['s']:>5}s  {why}")
-for kind in ("typed", "voice"):
+for kind in ("typed", "voice", "voice-synthetic"):
     k = [x for x in rows if x["kind"] == kind]
     if k:
         print(f"{kind}: {sum(x['ok'] for x in k)}/{len(k)} correct, median {sorted(x['s'] for x in k)[len(k)//2]} s")

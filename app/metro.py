@@ -79,7 +79,7 @@ def plan_trip(from_station, to_station):
         "minutes": round(abs(j - i) * 2.2 + 1),  # shortcut: ~45 min end to end (Swarajya), not a timetable
         "path": [s["name"] for s in path],
         "closed_on_route": [s["name"] for s in path if s["name"] in CLOSED],
-        "interchange": "District Court connects to the Purple and Aqua lines" if "District Court" in b["name"] else None,
+        "interchange": "At District Court, change to the Purple or Aqua line; tickets are separate, so buy that line's ticket there" if "District Court" in a["name"] + b["name"] else None,
     }
 
 

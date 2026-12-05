@@ -1,6 +1,6 @@
-# Sobat: say it once, the Pune Metro does the rest
+# Sobat: say it once, and the Pune Metro answers in your language
 
-**Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Gemini does the thing: plans the trip, quotes and issues the ticket, calls a guard, files a report with the photo, answers about the station. The reply is spoken back in the rider's own language, and a staff screen shows the guards what the rider needs. Built solo, on 5 Dec 2026, on a moving Pink Line train, for GDG Pune "Build with Gemini: Pune Metro Edition".
+**Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Say "my grandmother is in a wheelchair, blue saree, going to Aundh" in Hindi: the guards' screen shows the need, the clothing and the destination, a guard answers in Marathi, and the rider hears the answer in Hindi. The same sentence-in, action-out loop buys the ticket, plans the trip, files a photo report and answers about the station, and every reply is spoken in the rider's own language. Built solo, on 5 Dec 2026, on a moving Pink Line train, for GDG Pune "Build with Gemini: Pune Metro Edition".
 
 Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways and calls the same tools mid-sentence (first spoken audio about 1 s after a request, measured on Cloud Run on 5 Dec).
 
@@ -14,7 +14,11 @@ Open the rider page on a phone, hold the mic and say anything. Keep /staff open 
 
 ## The problem
 
-A first-time rider, an elderly rider, a rider who reads only Marathi, or a rider in a wheelchair meets a ticket counter, a vending screen and a station map that all expect one language, one tap path and one fluent reader. The rider's real sentence is "two tickets to Hinjawadi Phase 1", or "my grandmother is in a wheelchair, she must get to Wakad Chowk". Today that sentence has to be broken into screens, or shouted at a guard who may be a platform away. The people who are failed first are exactly the ones who need the metro most.
+> "Currently, we need to go to the ticket counter to request assistance, which can be challenging, especially at unfamiliar stations." (a Pune college student, AccessIndia mailing list, Jan 2025)
+
+> "Passengers also faced some initial confusion over ticket scanning and interchange arrangements." (Free Press Journal, on the Pink Line's first day, 4 Nov 2026)
+
+A rider's real need is one sentence: "my grandmother is in a wheelchair, she must get to Aundh", or "two tickets to Balewadi High Street". Today that sentence has to be carried to a counter, broken into screens, or said to a guard who may be a platform away and may not speak the rider's language. The people who are failed first are the ones who need the metro most.
 
 ## What it does
 
@@ -24,14 +28,15 @@ One sentence in, the right action out. Gemini chooses among five actions plus on
 |---|---|
 | `plan_trip` | Route, direction, stops, fare and minutes between two stations |
 | `buy_ticket` | Quotes first. The rider says "हो" (yes). `confirm_payment` then issues HMAC-signed QR tickets (sandbox payment) |
-| `call_guard` | Need, clothing and destination appear on the guards' screen at the rider's station |
+| `call_guard` | Need, clothing and destination appear on the staff screen; the guard's Marathi reply comes back in the rider's language |
 | `report_issue` | A report with category and severity; if a photo is attached, Gemini describes what it sees |
 | `station_info` | Entrances, neighbouring stations, open or closed, hours |
 
 Examples, typed or spoken:
 
-- "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत" becomes a quote for two tickets to Hinjawadi Phase 1. The rider says "हो", and two QR tickets appear.
-- "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है" becomes a guard call: need wheelchair, wearing a blue saree, going to Wakad Chowk. The guard's card shows it, and the rider gets a spoken Hindi reply.
+- "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें औंध जाना है" becomes a guard call: need wheelchair, wearing a blue saree, going to Aundh. The guard's card shows it. The guard says "मी गेट एकजवळच्या लिफ्टपाशी व्हीलचेअर घेऊन येतोय" in Marathi, and the rider hears it in Hindi.
+- "मला बालेवाडी हाय स्ट्रीटला दोन तिकीट पाहिजेत" becomes a quote for two tickets. The rider says "हो", and two QR tickets appear.
+- "Swargate la kasa jaycha?" (not on this line): ride to District Court, change to the Purple line, with a separate ticket for that line.
 
 For anything urgent (fall, fire, fainting, harassment) the agent starts the need with EMERGENCY and tells the rider to call 112. It never promises what staff will bring or when they will arrive.
 
@@ -63,7 +68,7 @@ How each Gemini capability is used:
 - **Second agent.** The staff agent takes the guard's Marathi voice or typed reply and rewrites it for the rider in the rider's language, keeping every fact.
 - **Fallback routes.** Vertex asia-south1, then Vertex global, then Gemini 3.8 Flash.
 
-Measured latency on Vertex asia-south1: one agent turn takes about 3 to 9 s (two model calls when a tool runs); speech about 0.9 s once warm.
+Measured latency on Vertex asia-south1: in the eval below, the median turn took 3.2 s typed and 3.8 s from audio (two model calls when a tool runs); speech about 0.9 s once warm.
 
 ## What's real and what's sandbox
 
@@ -71,24 +76,31 @@ Measured latency on Vertex asia-south1: one agent turn takes about 3 to 9 s (two
 |---|---|
 | 23 Pink Line stations with Marathi names | Real. From OpenStreetMap (ODbL), fetched by `scripts/fetch_stations.py` on 5 Dec |
 | Distances | Computed from coordinates, scaled to the official 23.2 km route length |
-| Fares | Published slabs (up to 2 km ₹12; 2 to 4 km ₹25; 4 to 8 km ₹37; 8 to 12 km ₹43; full line ₹62). The slabs between 12 and 18 km are being confirmed from the station fare chart |
+| Fares | Reported slabs (up to 2 km ₹12; 2 to 4 km ₹25; 4 to 8 km ₹37; 8 to 12 km ₹43; full line ₹62). The reports give no slab between 12 km and the full line, so trips over 12 km are charged the full-line ₹62. Set `FARE_SLABS` to the station fare chart |
 | Hours and frequency | From 6 AM, about every 6 minutes at peak and 12 off-peak (Swarajya, Nov 2026) |
 | Gemini, Cloud TTS, Cloud Run | Real, live |
 | Tickets | HMAC-signed QR codes (segno) issued by this app. Not valid for travel |
-| Payment | Sandbox. No Pink Line ticketing API is public. A button can open the metro's official WhatsApp ticket bot |
+| Payment | Sandbox. No Pink Line ticketing API is public |
 | Trip minutes | An estimate by stops, not a timetable |
 | Live train positions | Not used |
 | State | In memory on one instance; it resets on restart |
 
 ## Eval
 
-`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match. On 5 Dec at 11:45 IST, 12 of 12 typed requests (Marathi, Hindi, English, mixed) chose the right tool and fields.
+`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match. On 5 Dec 2026:
+
+| Kind | Cases | Correct | Median time |
+|---|---|---|---|
+| Typed (Marathi, Hindi, English, mixed) | 12 | 12 | 3.2 s |
+| Spoken, synthetic: Cloud TTS voices Sobat never uses, with brown noise mixed under the voice (`scripts/make_voice_clips.py`) | 8 | 8 | 3.8 s |
+
+The spoken cases go to Gemini as audio, with no transcript. They are synthetic speakers, not riders; recordings from real riders are the next cases to add.
 
 ```
 python3 eval/run_eval.py http://127.0.0.1:8090
 ```
 
-Cases are in `eval/cases.json`; results are written to `eval/results.json`.
+Typed cases are in `eval/cases.json`, audio cases in `eval/clips/labels.json`; results are written to `eval/results.json`.
 
 ## Run locally
 
@@ -130,8 +142,10 @@ State is in memory, so keep a single instance.
 
 ## Data and credits
 
-Station names, positions and entrances: © OpenStreetMap contributors, ODbL. Route length and fares: Swarajya and Pune Metro Line 3 fare reports, Nov 2026. Voices: Google Cloud Text-to-Speech Chirp 3 HD. Model: Gemini on Vertex AI.
+Station names, positions and entrances: © OpenStreetMap contributors, ODbL. Route length and fares: Swarajya and Pune Metro Line 3 fare reports, Nov 2026. Voices: Google Cloud Text-to-Speech Chirp 3 HD. Model: Gemini on Vertex AI. Licence: MIT (see `LICENSE`).
 
 ## Built on 5 Dec 2026
 
 Planned before 5 Dec (the idea and data checks). All code was written on 5 Dec 2026, after the build window opened, solo, on a moving Pink Line train. The first commit is `7502f97`.
+
+The code was written with an AI coding assistant (Claude Code). Inside the product, every model call is Gemini.

@@ -1,17 +1,55 @@
 {
- "note": "A real Gemini run, recorded Sat 05 Dec 11:58 IST. Tap the mic to make your own.",
+ "note": "Replay of a real Gemini run recorded Sat 5 Dec, 12:24 IST. Speak or type to run it live.",
  "turns": [
   {
-   "heard": "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत",
-   "lang": "mr",
-   "reply": "जिल्हा न्यायालय ते हिंजवडी फेज १ साठी २ तिकिटांचे एकूण १२४ रुपये झाले आहेत. मी तिकीट बुक करू का?",
+   "heard": "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें औंध जाना है",
+   "lang": "hi",
+   "reply": "मैंने जिला न्यायालय स्टेशन के सुरक्षा गार्ड को सूचित कर दिया है। उनकी स्क्रीन पर आपकी सहायता का अनुरोध भेज दिया गया है।",
+   "trace": [
+    {
+     "tool": "call_guard",
+     "args": {
+      "destination": "Aundh",
+      "need": "Wheelchair assistance for elderly lady",
+      "station": "District Court (Pink Line)",
+      "wearing": "Blue saree"
+     },
+     "ok": true
+    }
+   ],
+   "actions": [
+    {
+     "type": "help",
+     "data": {
+      "request_id": "HELP-13B182",
+      "station": "District Court (Pink Line)",
+      "status": "waiting",
+      "note": "The guards' screen at this station shows the request now."
+     }
+    }
+   ],
+   "ms": 3834,
+   "model": "gemini-3.5-flash"
+  },
+  {
+   "guard": {
+    "id": "HELP-13B182",
+    "reply": "मैं गेट नंबर एक के पास लिफ्ट के पास व्हीलचेयर लेकर आ रहा हूँ, कृपया दादीजी को वहीं रुकने के लिए कहें।",
+    "reply_heard": "मी गेट एकजवळच्या लिफ्टपाशी व्हीलचेअर घेऊन येतोय, आजींना तिथेच थांबायला सांगा",
+    "language": "hi"
+   }
+  },
+  {
+   "heard": "और उनका एक टिकट भी दे दो",
+   "lang": "hi",
+   "reply": "औंध के लिए एक टिकट का कुल किराया 37 रुपये है। क्या आप इसकी पुष्टि करते हैं?",
    "trace": [
     {
      "tool": "buy_ticket",
      "args": {
-      "passengers": 2,
       "from_station": "District Court (Pink Line)",
-      "to_station": "Hinjawadi Phase 1"
+      "passengers": 1,
+      "to_station": "Aundh"
      },
      "ok": true
     }
@@ -20,28 +58,28 @@
     {
      "type": "quote",
      "data": {
-      "order_id": "ORD-59EE67",
+      "order_id": "ORD-8C7A65",
       "from": "District Court (Pink Line)",
-      "to": "Hinjawadi Phase 1",
-      "passengers": 2,
-      "fare_inr": 62,
-      "total_inr": 124,
+      "to": "Aundh",
+      "passengers": 1,
+      "fare_inr": 37,
+      "total_inr": 37,
       "needs_confirmation": true
      }
     }
    ],
-   "ms": 3634,
+   "ms": 2685,
    "model": "gemini-3.5-flash"
   },
   {
-   "heard": "हो",
-   "lang": "mr",
-   "reply": "तुमचे तिकीट यशस्वीरित्या बुक झाले आहे. तुमचे क्यूआर कोड तयार आहेत, प्रवास सुखाचा होवो!",
+   "heard": "हाँ",
+   "lang": "hi",
+   "reply": "आपका टिकट सफलतापूर्वक बुक हो गया है। यहाँ आपका क्यूआर कोड टिकट है, यात्रा मंगलमय हो!",
    "trace": [
     {
      "tool": "confirm_payment",
      "args": {
-      "order_id": "ORD-59EE67"
+      "order_id": "ORD-8C7A65"
      },
      "ok": true
     }
@@ -50,40 +88,29 @@
     {
      "type": "tickets",
      "data": {
-      "order_id": "ORD-59EE67",
+      "order_id": "ORD-8C7A65",
       "status": "paid",
-      "total_inr": 124,
+      "total_inr": 37,
       "tickets": [
        {
-        "id": "TKT-A5BC8C",
+        "id": "TKT-17A3F4",
         "from": "District Court (Pink Line)",
-        "to": "Hinjawadi Phase 1",
+        "to": "Aundh",
         "from_mr": "जिल्हा न्यायालय (गुलाबी लाईन)",
-        "to_mr": "हिंजवडी फेज १",
-        "fare_inr": 62,
-        "qr": "TKT-A5BC8C|District Court (Pink Line)|Hinjawadi Phase 1|1796452129|2a600152af7f3eef",
-        "issued": 1796452129.2247243
-       },
-       {
-        "id": "TKT-E57A40",
-        "from": "District Court (Pink Line)",
-        "to": "Hinjawadi Phase 1",
-        "from_mr": "जिल्हा न्यायालय (गुलाबी लाईन)",
-        "to_mr": "हिंजवडी फेज १",
-        "fare_inr": 62,
-        "qr": "TKT-E57A40|District Court (Pink Line)|Hinjawadi Phase 1|1796452129|d6a283929b0a6700",
-        "issued": 1796452129.2247488
+        "to_mr": "औंध",
+        "fare_inr": 37,
+        "qr": "TKT-17A3F4|District Court (Pink Line)|Aundh|1796453656|1cb77e0ac583a9f6",
+        "issued": 1796453656.9871957
        }
       ]
      }
     }
    ],
-   "ms": 3420,
+   "ms": 3810,
    "model": "gemini-3.5-flash"
   }
  ],
  "qr": {
-  "TKT-A5BC8C": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDYiIGhlaWdodD0iMjQ2IiBjbGFzcz0ic2Vnbm8iPjxwYXRoIHRyYW5zZm9ybT0ic2NhbGUoNikiIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzFkMWEyNCIgZD0iTTIgMi41aDdtMyAwaDFtMSAwaDJtMSAwaDFtMSAwaDhtMSAwaDFtMyAwaDdtLTM3IDFoMW01IDBoMW0yIDBoMm0yIDBoNG0xIDBoMW0xIDBoM20xIDBoMm0xIDBoMm0xIDBoMW01IDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgybTEgMGgxbTIgMGgxbTYgMGgxbTYgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtMSAwaDFtMSAwaDFtNSAwaDFtMSAwaDRtMSAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW00IDBoMm0xIDBoNG0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTUgMGgxbTEgMGgybTEgMGgybTEgMGgxbTIgMGgxbTYgMGgxbTIgMGgxbTIgMGgxbTUgMGgxbS0zNyAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTI5IDFoMW0yIDBoMW02IDBoMW0xIDBoMm0xIDBoMm0xIDBoM20tMjkgMWgxbTEgMGg1bTQgMGgybTEgMGgybTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgybTEgMGg1bS0zNCAxaDFtMiAwaDFtMyAwaDFtMSAwaDFtNCAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMSAwaDJtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtLTM3IDFoNG0xIDBoMm0xIDBoMW0yIDBoMW0xIDBoM20xIDBoMW0zIDBoMW01IDBoMm0yIDBoMW0zIDBoMm0tMzcgMWgxbTEgMGgzbTIgMGg0bTEgMGgxbTIgMGgxbTIgMGgybTEgMGgxbTIgMGgxbTEgMGgybTIgMGgxbTQgMGgxbS0zNSAxaDFtMiAwaDFtMSAwaDJtMSAwaDFtMSAwaDFtMyAwaDFtMSAwaDFtNSAwaDFtMSAwaDEwbS0zNSAxaDFtMSAwaDNtNCAwaDRtMyAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtNCAwaDFtMSAwaDFtLTMwIDFoMm0zIDBoM20yIDBoMm0yIDBoMW0xIDBoMW0zIDBoMW0zIDBoNG0xIDBoNG0xIDBoMm0tMzcgMWgxbTcgMGgybTQgMGgxbTEgMGgxbTQgMGgybTYgMGgxbTMgMGgxbTEgMGgxbS0zNiAxaDFtMSAwaDdtMyAwaDNtMiAwaDFtMiAwaDFtNCAwaDFtMSAwaDRtMSAwaDVtLTM3IDFoMm0yIDBoMm0yIDBoNm0xIDBoMW0yIDBoMm0yIDBoM20xIDBoMW00IDBoMW00IDBoMW0tMzUgMWgybTIgMGgxbTIgMGgzbTEgMGgzbTQgMGgybTIgMGgybTEgMGgxbTIgMGgxbTIgMGgxbTEgMGgybS0zNCAxaDNtMSAwaDJtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMyAwaDJtMSAwaDJtMSAwaDRtMiAwaDFtMyAwaDFtLTM3IDFoMW0xIDBoMW0zIDBoM20zIDBoMW0yIDBoMW0xIDBoMm0yIDBoMm0yIDBoMm0xIDBoM20yIDBoNG0tMzYgMWgzbTEgMGgxbTEgMGgxbTEgMGg0bTEgMGgxbTEgMGgxbTEgMGgybTEgMGgzbTIgMGgxbTEgMGgybTEgMGgxbTIgMGgybS0zNiAxaDFtMSAwaDFtMSAwaDFtMSAwaDJtMyAwaDFtMSAwaDVtMiAwaDFtMSAwaDFtMyAwaDVtMSAwaDFtMiAwaDJtLTM3IDFoMm0zIDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0yIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0zIDBoMW0xIDBoMm00IDBoMm0tMzYgMWg5bTIgMGgxbTQgMGg0bTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTIgMGgxbS0zNyAxaDFtMSAwaDFtMSAwaDFtNSAwaDFtMSAwaDNtMSAwaDJtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDRtLTM3IDFoMW0xIDBoN200IDBoMW0xIDBoMm0xIDBoMW0xIDBoMm00IDBoNG01IDBoMm0tMzcgMWgxbTYgMGg1bTMgMGgybTQgMGgxbTIgMGgxbTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgxbS0zNiAxaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtMiAwaDRtMSAwaDFtNCAwaDFtMSAwaDJtMSAwaDhtMSAwaDFtLTI5IDFoMW0xIDBoMW0xIDBoMW0zIDBoMW0yIDBoM20xIDBoMW0zIDBoMm0zIDBoMm0tMzQgMWg3bTIgMGgxbTIgMGgybTEgMGgxbTEgMGgybTIgMGgxbTQgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgybS0zNyAxaDFtNSAwaDFtMSAwaDJtNCAwaDJtMyAwaDNtMSAwaDJtMSAwaDFtMSAwaDFtMyAwaDJtLTM0IDFoMW0xIDBoM20xIDBoMW0xIDBoMW00IDBoMm0yIDBoMW0xIDBoMm00IDBoMW0xIDBoNm0xIDBoMW0tMzUgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTQgMGgxbTIgMGg0bTIgMGgzbTEgMGgybTEgMGgybTIgMGgxbTEgMGgybS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMyAwaDJtMSAwaDJtNCAwaDFtMiAwaDFtNSAwaDJtMSAwaDFtMSAwaDJtLTM3IDFoMW01IDBoMW01IDBoMm0xIDBoMm0xIDBoMW0yIDBoNG0zIDBoMW0xIDBoMm00IDBoMW0tMzcgMWg3bTEgMGgzbTEgMGgxbTEgMGgybTYgMGgxbTEgMGgxbTEgMGgybTIgMGgybTMgMGgyIi8+PC9zdmc+Cg==",
-  "TKT-E57A40": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDYiIGhlaWdodD0iMjQ2IiBjbGFzcz0ic2Vnbm8iPjxwYXRoIHRyYW5zZm9ybT0ic2NhbGUoNikiIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzFkMWEyNCIgZD0iTTIgMi41aDdtMiAwaDFtMiAwaDJtMiAwaDZtMSAwaDFtMiAwaDFtMyAwaDdtLTM3IDFoMW01IDBoMW01IDBoMW0xIDBoMm0yIDBoMW0xIDBoM20xIDBoMm0xIDBoMm0xIDBoMW01IDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGg1bTEgMGgzbTQgMGgxbTYgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMyAwaDNtMiAwaDFtMSAwaDFtMyAwaDFtMSAwaDRtMSAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMm0xIDBoMW0yIDBoNG0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTUgMGgxbTEgMGgxbTQgMGgybTIgMGgybTIgMGgybTEgMGgxbTIgMGgxbTIgMGgxbTUgMGgxbS0zNyAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTI5IDFoMW0xIDBoMW03IDBoMW0xIDBoMm0xIDBoMm0xIDBoM20tMjkgMWgxbTEgMGg1bTIgMGg0bTEgMGgxbTIgMGg0bTQgMGgxbTEgMGgybTEgMGg1bS0zNSAxaDJtMiAwaDFtMiAwaDJtMSAwaDFtNCAwaDFtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDJtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtLTM3IDFoMW0xIDBoMm0yIDBoM20zIDBoMW0yIDBoMW0xIDBoMW0zIDBoMW01IDBoNW0zIDBoMm0tMzUgMWgzbTIgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgybTEgMGgxbTIgMGgxbTEgMGgybTIgMGgxbTQgMGgxbS0zNSAxaDFtMSAwaDVtMiAwaDJtMyAwaDFtMSAwaDFtNSAwaDFtMSAwaDRtMSAwaDVtLTM0IDFoMW0yIDBoMm00IDBoMm0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoMm0xIDBoMW00IDBoMm0tMzAgMWgzbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTIgMGgxbTMgMGgxbTIgMGg0bTEgMGgybTEgMGgxbTEgMGgybS0zNiAxaDNtMSAwaDFtNCAwaDFtNSAwaDFtMSAwaDFtMiAwaDFtNyAwaDFtMyAwaDFtMSAwaDFtLTM0IDFoM20xIDBoMW0zIDBoMm01IDBoMW0yIDBoMW0xIDBoMW0yIDBoMW0xIDBoNG0xIDBoNW0tMzYgMWgxbTUgMGgybTIgMGgxbTIgMGgybTIgMGgybTMgMGgybTEgMGgxbTQgMGgxbTQgMGgxbS0zNyAxaDJtMSAwaDRtMiAwaDFtNSAwaDFtNCAwaDJtMiAwaDJtMSAwaDFtMiAwaDFtMiAwaDFtMSAwaDJtLTM1IDFoMW0xIDBoMW0zIDBoNG0yIDBoMm01IDBoMW0xIDBoMm0xIDBoM20xIDBoMW0xIDBoMW0zIDBoMW0tMzYgMWgzbTEgMGgzbTIgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTEgMGgybTIgMGgybTEgMGgzbTIgMGg0bS0zNiAxaDNtMyAwaDNtMyAwaDJtMSAwaDFtMSAwaDJtMSAwaDNtMiAwaDFtMSAwaDJtMSAwaDFtMiAwaDJtLTM0IDFoMW0yIDBoMm0xIDBoMW00IDBoNG0xIDBoMW0xIDBoMm00IDBoN20yIDBoMm0tMzUgMWg0bTEgMGgxbTIgMGg2bTMgMGgxbTEgMGgzbTMgMGgxbTEgMGgzbTMgMGgybS0zNyAxaDNtMiAwaDJtMSAwaDFtMSAwaDJtMiAwaDFtMSAwaDVtMiAwaDFtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDJtMiAwaDFtLTM3IDFoM20yIDBoMW0xIDBoMm0zIDBoMm0zIDBoMW0xIDBoMW0xIDBoNG0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoNG0tMzcgMWgxbTIgMGgxbTIgMGgybTEgMGgzbTMgMGgxbTIgMGgxbTEgMGgybTQgMGg0bTUgMGgybS0zNyAxaDFtMyAwaDFtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDJtMyAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMiAwaDFtMiAwaDFtMSAwaDFtLTM2IDFoMW0xIDBoNW0xIDBoMW00IDBoMW0xIDBoMW0xIDBoMW00IDBoMW0xIDBoMm0xIDBoOG0xIDBoMW0tMjkgMWgxbTcgMGgxbTIgMGgzbTEgMGgxbTMgMGgybTMgMGgxbS0zMyAxaDdtNCAwaDJtMiAwaDFtMSAwaDFtOCAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDJtLTM3IDFoMW01IDBoMW0xIDBoMW0xIDBoMW00IDBoMW0yIDBoNG0xIDBoMm0xIDBoMW0xIDBoMW0zIDBoMm0tMzQgMWgxbTEgMGgzbTEgMGgxbTEgMGg1bTMgMGg1bTQgMGgxbTEgMGg2bTEgMGgxbS0zNSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtNCAwaDFtMyAwaDFtMSAwaDFtMiAwaDNtMSAwaDJtMSAwaDVtMSAwaDJtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoM20yIDBoNG00IDBoMW0yIDBoMW01IDBoMW0yIDBoMW0xIDBoMm0tMzcgMWgxbTUgMGgxbTMgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGg0bTMgMGgxbTEgMGgybTQgMGgxbS0zNyAxaDdtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMiAwaDFtMSAwaDFtMSAwaDJtMiAwaDJtMyAwaDIiLz48L3N2Zz4K"
+  "TKT-17A3F4": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDYiIGhlaWdodD0iMjQ2IiBjbGFzcz0ic2Vnbm8iPjxwYXRoIHRyYW5zZm9ybT0ic2NhbGUoNikiIGNsYXNzPSJxcmxpbmUiIHN0cm9rZT0iIzFkMWEyNCIgZD0iTTIgMi41aDdtNiAwaDFtMiAwaDJtMiAwaDFtMSAwaDJtMyAwaDJtMSAwaDdtLTM3IDFoMW01IDBoMW0yIDBoMW03IDBoMW0yIDBoMm0xIDBoM20xIDBoMm0xIDBoMW01IDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTQgMGgybTMgMGgybTQgMGgxbTEgMGgxbTIgMGgybTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtNiAwaDFtNCAwaDJtMyAwaDJtMSAwaDNtMSAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0yIDBoMm0yIDBoM20xIDBoMm00IDBoMW0xIDBoNG0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTUgMGgxbTEgMGgybTEgMGgxbTIgMGgxbTEgMGg2bTUgMGgxbTIgMGgxbTUgMGgxbS0zNyAxaDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdtLTI3IDFoNG0xIDBoMW00IDBoMm00IDBoMm0tMjggMWgxbTIgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTIgMGgybTEgMGgxbS0zMSAxaDJtNSAwaDRtMiAwaDJtMyAwaDRtMyAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMm0yIDBoMW0zIDBoM20xIDBoM20yIDBoMW0xIDBoMm0tMzcgMWgzbTQgMGgxbTQgMGg0bTUgMGgxbTMgMGgxbTQgMGg0bTEgMGgybS0zNiAxaDFtMSAwaDFtMSAwaDNtMiAwaDFtMyAwaDFtMSAwaDJtMSAwaDVtMSAwaDFtNCAwaDFtMSAwaDJtLTM0IDFoNW0yIDBoM20xIDBoMm00IDBoMW0yIDBoMW0xIDBoMW0xIDBoMW01IDBoMm0yIDBoMW0xIDBoMW0tMzQgMWg0bTIgMGgybTUgMGgzbTMgMGgybTEgMGgybTMgMGgzbTEgMGgzbS0yOCAxaDFtMSAwaDRtMSAwaDRtMSAwaDZtMiAwaDNtMSAwaDFtMSAwaDFtLTM1IDFoMW0xIDBoMW0xIDBoMm00IDBoMW0yIDBoMm0yIDBoMm0xIDBoMm03IDBoMW0zIDBoMm0tMzYgMWgzbTEgMGgxbTIgMGgxbTEgMGgzbTEgMGg0bTEgMGgzbTIgMGgxbTEgMGgybTEgMGg1bS0zMyAxaDFtMSAwaDFtMiAwaDJtMSAwaDRtMyAwaDJtNSAwaDFtMiAwaDJtMiAwaDVtMSAwaDJtLTM2IDFoNW0xIDBoM20xIDBoM20zIDBoMm0yIDBoNG0xIDBoNG0xIDBoMW0xIDBoM20tMzYgMWgybTEgMGgxbTIgMGg0bTEgMGg2bTEgMGgxbTQgMGgxbTEgMGgybTMgMGg0bTIgMGgxbS0zNiAxaDJtMSAwaDFtNCAwaDFtMyAwaDJtMSAwaDFtNCAwaDJtMSAwaDNtMSAwaDFtMSAwaDJtMiAwaDFtMSAwaDFtLTMzIDFoM20zIDBoMm00IDBoMm0xIDBoMW0xIDBoMm0yIDBoMW0yIDBoM20xIDBoMm0xIDBoMm0tMzYgMWg1bTEgMGgxbTEgMGgxbTIgMGg2bTIgMGgybTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgzbS0zNCAxaDNtMyAwaDFtNiAwaDJtNCAwaDVtMSAwaDNtMiAwaDJtMSAwaDFtLTMxIDFoMm00IDBoMW0xIDBoMW0zIDBoMm0zIDBoMm00IDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0tMzQgMWgxbTIgMGg1bTEgMGgybTYgMGgzbTIgMGgybTIgMGgxbTEgMGgxbTQgMGgybTEgMGgxbS0zNiAxaDFtMiAwaDJtMSAwaDFtMiAwaDFtMSAwaDFtMiAwaDFtMSAwaDJtMSAwaDJtMyAwaDFtMSAwaDNtMyAwaDFtMiAwaDFtLTM3IDFoM20xIDBoMW0xIDBoM20yIDBoMW0xIDBoMW0yIDBoMm0yIDBoM20xIDBoMW0xIDBoMTFtLTI5IDFoMW0xIDBoMm0xIDBoMW0yIDBoMW0xIDBoMW0yIDBoMW0xIDBoNm0zIDBoMm0yIDBoMW0tMzcgMWg3bTIgMGgybTcgMGgxbTEgMGgybTQgMGgzbTEgMGgxbTEgMGg1bS0zNyAxaDFtNSAwaDFtMSAwaDVtMiAwaDhtNSAwaDFtMyAwaDRtLTM2IDFoMW0xIDBoM20xIDBoMW0zIDBoMW0yIDBoMW0yIDBoNG0yIDBoNW0xIDBoNm0yIDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTQgMGgybTEgMGgybTQgMGgybTEgMGgxbTMgMGgxbTMgMGgxbS0zNiAxaDFtMSAwaDNtMSAwaDFtNyAwaDJtMyAwaDJtNCAwaDNtMiAwaDFtMSAwaDFtMSAwaDNtLTM3IDFoMW01IDBoMW0yIDBoM20xIDBoMm0xIDBoMW0yIDBoNG0yIDBoMm0xIDBoMm0zIDBoMW0tMzQgMWg3bTEgMGgxbTYgMGgybTMgMGgybTIgMGgxbTIgMGgybTIgMGgzbTEgMGgyIi8+PC9zdmc+Cg=="
  }
 }

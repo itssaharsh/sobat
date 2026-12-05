@@ -77,6 +77,9 @@ h1 em { font-style: normal; color: var(--pink); }
 .m.agent.working p:after { content: "…"; animation: dots 1.2s steps(3) infinite; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } }
 .m.guard { border-left: 5px solid var(--ok); }
+.m .orig { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,.12); font-size: 15px; color: #5d5a50; }
+.m .orig span { display: block; font: 700 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.m .orig i { font-style: normal; }
 .m.error { background: #fff4f1; border-color: #f2cfc6; }
 .m .thumb { max-height: 90px; border-radius: 10px; margin-top: 6px; display: block; }
 .tools { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
@@ -187,3 +190,4 @@ aside { padding: 74px 0 24px; display: flex; flex-direction: column; gap: 14px; 
   aside { order: 2; padding: 6px 14px 16px; } .stack { overflow: visible; padding: 4px 6px; } .real { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation: none !important; transition: none !important; } }
+.chat > .card.inchat { align-self: stretch; flex: none; margin: 4px 0; }

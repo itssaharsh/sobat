@@ -64,11 +64,16 @@ function bubble(who, text, extra = '') {
 }
 const toolsHTML = (trace, ms) => trace?.length ? `<div class="tools">${trace.map(t => `<span class="tool">${esc(t.tool)}()</span>`).join('')}${ms ? `<span class="ms">${(ms / 1000).toFixed(1)} s · Gemini</span>` : ''}</div>` : '';
 
+// the guard spoke Marathi; Gemini put it into the rider's language. Show both.
+const guardBubble = h => bubble('agent guard', h.reply, h.reply_heard && h.reply_heard !== h.reply
+  ? `<p class="orig"><span>रक्षक मराठीत म्हणाले · Guard said, in Marathi</span><i lang="mr">“${esc(h.reply_heard)}”</i></p>` : '');
+
 function card(html, cls = '') {
   const el = document.createElement('article');
   el.className = `card ${cls}`;
   el.innerHTML = html;
-  results.prepend(el);
+  if (matchMedia('(max-width: 700px)').matches) { el.classList.add('inchat'); log.append(el); log.scrollTop = log.scrollHeight; }
+  else results.prepend(el);
   return el;
 }
 
@@ -180,7 +185,7 @@ function watch() {
       const el = document.querySelector(`[data-help="${h.id}"]`); if (!el) continue;
       el.textContent = h.status === 'done' ? 'Done. Have a good journey.' : h.status === 'accepted' ? 'A guard accepted and is coming to you' : 'Waiting for a guard to accept';
       el.classList.toggle('ok', h.status !== 'waiting');
-      if (h.reply && el.dataset.spoken !== h.reply) { el.dataset.spoken = h.reply; bubble('agent guard', h.reply); say(h.reply, h.language || 'mr'); }
+      if (h.reply && el.dataset.spoken !== h.reply) { el.dataset.spoken = h.reply; guardBubble(h); say(h.reply, h.language || 'mr'); }
     }
     for (const rp of j.reports) {
       const el = document.querySelector(`[data-report="${rp.id}"]`); if (!el) continue;
@@ -277,6 +282,12 @@ async function start() {
     const fast = new URLSearchParams(location.search).get('t') === 'end';
     const wait = ms => new Promise(r => setTimeout(r, fast ? 0 : ms));
     for (const turn of rp.turns) {
+      if (turn.guard) {  // a guard answered from the staff screen
+        await wait(1200); if ($('#replay-note').hidden) return;
+        const el = document.querySelector(`[data-help="${turn.guard.id}"]`);
+        if (el) { el.textContent = 'A guard accepted and is coming to you'; el.classList.add('ok'); }
+        guardBubble(turn.guard); await wait(1400); continue;
+      }
       await wait(400); if ($('#replay-note').hidden) return; bubble('rider', turn.heard);
       await wait(1300); if ($('#replay-note').hidden) return; bubble('agent', turn.reply, toolsHTML(turn.trace, turn.ms));
       for (const a of turn.actions) { await wait(300); if ($('#replay-note').hidden) return; renderAction(a, { replay: true, qr: rp.qr || {} }); }

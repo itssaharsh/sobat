@@ -6,7 +6,11 @@ import base64, json, sys, urllib.request, uuid
 from datetime import datetime, timedelta, timezone
 
 BASE = sys.argv[1].rstrip("/")
-TURNS = ["मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत", "हो"]
+# The story the first screen tells: a rider asks for help for someone else, a guard answers in Marathi
+# from the staff screen (typed here, as a guard would type or say it), then the ticket.
+TURNS = ["मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें औंध जाना है",
+         {"guard": "मी गेट एकजवळच्या लिफ्टपाशी व्हीलचेअर घेऊन येतोय, आजींना तिथेच थांबायला सांगा"},
+         "और उनका एक टिकट भी दे दो", "हाँ"]
 
 
 def post(path, fields):
@@ -21,6 +25,11 @@ def post(path, fields):
 sid = "replay-" + uuid.uuid4().hex[:8]
 turns, qr = [], {}
 for text in TURNS:
+    if isinstance(text, dict):
+        rid = next(a["data"]["request_id"] for t in turns if "actions" in t for a in t["actions"] if a["type"] == "help")
+        h = post(f"/api/help/{rid}/reply", {"text": text["guard"]})
+        turns.append({"guard": {k: h[k] for k in ("id", "reply", "reply_heard", "language")}})
+        continue
     r = post("/api/talk", {"session": sid, "text": text, "station": "District Court (Pink Line)"})
     turns.append({k: r[k] for k in ("heard", "lang", "reply", "trace", "actions", "ms", "model")})
     for a in r["actions"]:
@@ -28,5 +37,5 @@ for text in TURNS:
             svg = urllib.request.urlopen(f"{BASE}/api/tickets/{t['id']}/qr.svg", timeout=30).read()
             qr[t["id"]] = "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
 now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
-print(json.dumps({"note": f"A real Gemini run, recorded {now:%a %d %b %H:%M} IST. Tap the mic to make your own.",
+print(json.dumps({"note": f"Replay of a real Gemini run recorded {now:%a %-d %b, %H:%M} IST. Speak or type to run it live.",
                   "turns": turns, "qr": qr}, ensure_ascii=False, indent=1))
