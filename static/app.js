@@ -76,10 +76,10 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
   }
 }
 
-async function say(text) {
+async function say(text, lang = 'mr') {
   if (!text || $('#mute').checked) return;
   try {
-    const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang }) });
     if (r.ok) new Audio(URL.createObjectURL(await r.blob())).play().catch(() => {});
   } catch { /* text stays on screen */ }
 }
@@ -105,7 +105,7 @@ async function send({ text, audio }) {
     const tools = j.trace.map(t => `<span class="tool${t.ok ? '' : ' bad'}">${esc(t.tool)}</span>`).join('');
     bubble('agent', j.reply, tools ? `<div class="tools">${tools}<span class="ms">${(j.ms / 1000).toFixed(1)} s</span></div>` : '');
     j.actions.forEach(a => renderAction(a));
-    say(j.reply);
+    say(j.reply, j.lang);
   } catch (e) {
     work.remove();
     bubble('agent error', 'I could not reach Gemini just now. Try again, or show this screen to any metro staff.');

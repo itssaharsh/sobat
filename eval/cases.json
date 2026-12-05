@@ -1,0 +1,14 @@
+[
+ {"id": "mr-ticket-2", "text": "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत", "expect": {"tool": "buy_ticket", "to": "Hinjawadi Phase 1", "passengers": 2}},
+ {"id": "hi-ticket-1", "text": "वाकड चौक का एक टिकट दे दो", "expect": {"tool": "buy_ticket", "to": "Wakad Chowk", "passengers": 1}},
+ {"id": "en-ticket-3", "text": "Three tickets to Balewadi High Street please", "expect": {"tool": "buy_ticket", "to": "Balewadi High Street", "passengers": 3}},
+ {"id": "mix-ticket", "text": "University la jaycha ahe, ek ticket", "expect": {"tool": "buy_ticket", "to": "Savitribai Phule Pune University", "passengers": 1}},
+ {"id": "mr-trip", "text": "वाकड चौकला किती वेळ लागेल?", "expect": {"tool": "plan_trip", "to": "Wakad Chowk"}},
+ {"id": "en-trip-fare", "text": "How much is it to Maan?", "expect": {"tool": "plan_trip", "to": "Maan"}},
+ {"id": "hi-help-wheel", "text": "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है", "expect": {"tool": "call_guard", "wearing": "blue"}},
+ {"id": "mr-help-blind", "text": "मला नीट दिसत नाही, कोणीतरी मदत करा, मी लाल शर्ट घातला आहे", "expect": {"tool": "call_guard", "wearing": "red"}},
+ {"id": "en-sos", "text": "Someone just fainted near the ticket gate!", "expect": {"tool": "call_guard", "need_prefix": "EMERGENCY"}},
+ {"id": "en-report-lift", "text": "The lift at Shivajinagar Gate 1 is not working", "expect": {"tool": "report_issue", "category": "lift_escalator"}},
+ {"id": "mr-report-dirty", "text": "प्लॅटफॉर्मवर खूप कचरा पडला आहे", "expect": {"tool": "report_issue", "category": "cleanliness"}},
+ {"id": "hi-info", "text": "शिवाजीनगर स्टेशन खुला है क्या?", "expect": {"tool": "station_info"}}
+]

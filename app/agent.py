@@ -1,4 +1,4 @@
-"""The One Stop agent: one Gemini call reads the rider's voice (and photo), calls metro tools, and answers in their language."""
+"""The Sobat agent: one Gemini call reads the rider's voice (and photo), calls metro tools, and answers in their language."""
 import base64
 import io
 import os
@@ -17,24 +17,28 @@ MODELS = [m for m in [os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"),
 TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 IST = timezone(timedelta(hours=5, minutes=30))
 
-_client = None
+_clients = {}
 
 
-def client():
-    global _client
-    if _client is None:
+def client(location=None):
+    """One client per Vertex location (AI Studio key when not on Vertex)."""
+    vertex = os.environ.get("GEMINI_BACKEND") == "vertex"
+    loc = (location or os.environ.get("GOOGLE_CLOUD_LOCATION", "global")) if vertex else "aistudio"
+    if loc not in _clients:
         http = types.HttpOptions(timeout=int(os.environ.get("GEMINI_TIMEOUT_MS", "40000")))
-        if os.environ.get("GEMINI_BACKEND") == "vertex":
-            _client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"],
-                                   location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"), http_options=http)
-        else:
-            _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=http)
-    return _client
+        _clients[loc] = (genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location=loc,
+                                      http_options=http) if vertex
+                         else genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=http))
+    return _clients[loc]
+
+
+# The voice path runs near the rider (asia-south1); global is the fallback route.
+ROUTES = [(MODELS[0], None), (MODELS[0], "global")] + [(m, "global") for m in MODELS[1:]]
 
 
 STATION_LIST = "\n".join(f"- {s['name']} | {s.get('name_mr') or ''}" for s in metro.STATIONS)
 
-SYSTEM = """You are One Stop, the voice of the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations).
+SYSTEM = """You are Sobat (सोबत, "companion"), the voice of the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations).
 Riders speak Marathi, Hindi or English, often mixed. You do things for them with your tools; you do not just talk.
 
 Tools:
@@ -141,13 +145,12 @@ def _run_tool(name, args, sid, sess, photo, actions):
 
 def _generate(contents, config):
     last = None
-    for model in MODELS:
-        for attempt in range(2):
-            try:
-                return client().models.generate_content(model=model, contents=contents, config=config), model
-            except Exception as e:  # 429/503/500 from the free tier: retry once, then the fallback model
-                last = e
-                time.sleep(1.5 * (attempt + 1))
+    for model, loc in ROUTES:
+        try:
+            return client(loc).models.generate_content(model=model, contents=contents, config=config), model
+        except Exception as e:  # 429/503/500 or a timeout: try the next route
+            last = e
+            time.sleep(0.5)
     raise last
 
 
@@ -211,9 +214,35 @@ def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo
             "model": model_used, "ms": int((time.time() - t0) * 1000)}
 
 
-def speak(text):
+VOICES = {"mr": "mr-IN-Chirp3-HD-Aoede", "hi": "hi-IN-Chirp3-HD-Aoede", "en": "en-IN-Chirp3-HD-Aoede"}
+_tts_session = None
+
+
+def speak(text, lang="mr"):
+    """Speech for the reply: Cloud Text-to-Speech Chirp 3 HD (fast), Gemini TTS if that fails. Returns (bytes, mime)."""
+    global _tts_session
+    try:
+        if os.environ.get("GEMINI_BACKEND") != "vertex":
+            raise RuntimeError("Cloud TTS needs Google Cloud credentials")
+        if _tts_session is None:
+            import google.auth
+            from google.auth.transport.requests import AuthorizedSession
+            creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+            _tts_session = AuthorizedSession(creds)
+        voice = VOICES.get(lang, VOICES["en"])
+        r = _tts_session.post("https://texttospeech.googleapis.com/v1/text:synthesize", timeout=15,
+                              headers={"x-goog-user-project": os.environ["GOOGLE_CLOUD_PROJECT"]},
+                              json={"input": {"text": text}, "voice": {"languageCode": voice[:5], "name": voice},
+                                    "audioConfig": {"audioEncoding": "MP3"}})
+        r.raise_for_status()
+        return base64.b64decode(r.json()["audioContent"]), "audio/mpeg"
+    except Exception:
+        return _gemini_speak(text), "audio/wav"
+
+
+def _gemini_speak(text):
     """Gemini TTS -> WAV bytes."""
-    resp = client().models.generate_content(
+    resp = client(os.environ.get("TTS_LOCATION", "global")).models.generate_content(
         model=TTS_MODEL, contents=text,
         config=types.GenerateContentConfig(
             response_modalities=["AUDIO"],
@@ -235,7 +264,7 @@ def b64(data):
 
 LANG_NAMES = {"mr": "Marathi", "hi": "Hindi", "en": "English"}
 
-STAFF_SYSTEM = """You are the staff side of One Stop at the Pune Metro Pink Line. A guard or station controller answers a rider.
+STAFF_SYSTEM = """You are the staff side of Sobat at the Pune Metro Pink Line. A guard or station controller answers a rider.
 Their reply may be spoken (audio attached) or typed, in Marathi, Hindi or English.
 Rewrite it for the rider in {lang}, in that language's script, in one or two short, warm spoken sentences. Keep every
 fact (gate, platform, minutes, name) exactly; add nothing. The rider's request was: {request}

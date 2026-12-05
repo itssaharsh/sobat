@@ -1,0 +1,98 @@
+[
+ {
+  "id": "mr-ticket-2",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत",
+  "s": 10.0
+ },
+ {
+  "id": "hi-ticket-1",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "वाकड चौक का एक टिकट दे दो",
+  "s": 12.8
+ },
+ {
+  "id": "en-ticket-3",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "Three tickets to Balewadi High Street please",
+  "s": 3.0
+ },
+ {
+  "id": "mix-ticket",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "University la jaycha ahe, ek ticket",
+  "s": 11.9
+ },
+ {
+  "id": "mr-trip",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "वाकड चौकला किती वेळ लागेल?",
+  "s": 20.5
+ },
+ {
+  "id": "en-trip-fare",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "How much is it to Maan?",
+  "s": 6.8
+ },
+ {
+  "id": "hi-help-wheel",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है",
+  "s": 18.6
+ },
+ {
+  "id": "mr-help-blind",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "मला नीट दिसत नाही, कोणीतरी मदत करा, मी लाल शर्ट घातला आहे",
+  "s": 4.1
+ },
+ {
+  "id": "en-sos",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "Someone just fainted near the ticket gate!",
+  "s": 3.5
+ },
+ {
+  "id": "en-report-lift",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "The lift at Shivajinagar Gate 1 is not working",
+  "s": 13.9
+ },
+ {
+  "id": "mr-report-dirty",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "प्लॅटफॉर्मवर खूप कचरा पडला आहे",
+  "s": 8.4
+ },
+ {
+  "id": "hi-info",
+  "kind": "typed",
+  "ok": true,
+  "why": "",
+  "heard": "शिवाजीनगर स्टेशन खुला है क्या?",
+  "s": 8.2
+ }
+]

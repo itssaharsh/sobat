@@ -49,7 +49,7 @@ function render() {
   $('#count-help').textContent = open; $('#count-rep').textContent = rep;
   $('#count-tix').textContent = board.tickets.count || 0; $('#count-rev').textContent = '₹' + (board.tickets.revenue_inr || 0);
   $('#queue').innerHTML = board.help.map(helpCard).join('') + board.reports.map(reportCard).join('') ||
-    `<p class="empty">No riders waiting. Requests from the One Stop voice agent appear here with the rider's own words.</p>`;
+    `<p class="empty">No riders waiting. Requests from the Sobat voice agent appear here with the rider's own words.</p>`;
 }
 
 async function poll() {

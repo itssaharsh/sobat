@@ -18,7 +18,7 @@ STATIC = ROOT / "static"
 MAX_AUDIO = 4 * 1024 * 1024
 MAX_PHOTO = 3 * 1024 * 1024
 
-app = FastAPI(title="One Stop")
+app = FastAPI(title="Sobat")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -64,6 +64,7 @@ _TTS = {}
 
 class Speak(BaseModel):
     text: str
+    lang: str = "mr"
 
 
 @app.post("/api/speak")
@@ -71,15 +72,17 @@ def speak(body: Speak):
     t = body.text.strip()[:400]
     if not t:
         raise HTTPException(400, "empty")
-    k = hashlib.sha1(t.encode()).hexdigest()
+    lang = body.lang if body.lang in agent.VOICES else "en"
+    k = hashlib.sha1(f"{lang}|{t}".encode()).hexdigest()
     if k not in _TTS:
         try:
-            _TTS[k] = agent.speak(t)
+            _TTS[k] = agent.speak(t, lang)
         except Exception:
             raise HTTPException(503, "speech unavailable")
         if len(_TTS) > 300:
             _TTS.pop(next(iter(_TTS)))
-    return Response(_TTS[k], media_type="audio/wav")
+    audio, mime = _TTS[k]
+    return Response(audio, media_type=mime)
 
 
 @app.post("/api/orders/{order_id}/pay")
