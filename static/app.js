@@ -177,6 +177,7 @@ async function send({ text, audio }) {
     mine.classList.toggle('short', (j.heard || '').length <= 3);
     bubble('agent', j.reply, toolsHTML(j.trace, j.ms));
     j.actions.forEach(a => renderAction(a));
+    document.body.dataset.lang = j.lang;  // announce.js reads the rider's language from here
     say(j.reply, j.lang);
   } catch {
     work.remove();
