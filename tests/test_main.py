@@ -16,3 +16,11 @@ def test_talk_runs_off_the_event_loop(monkeypatch):
             return {"on_loop": False}
     monkeypatch.setattr(agent, "talk", fake)
     assert c.post("/api/talk", data={"session": "s", "text": "hi"}).json() == {"on_loop": False}
+
+
+def test_photo_content_type_cannot_break_out_of_the_img_src(monkeypatch):
+    got = {}
+    monkeypatch.setattr(agent, "talk", lambda *a, **k: got.update(k) or {})
+    evil = 'image/jpeg" onerror="alert(1)'
+    c.post("/api/talk", data={"session": "s"}, files={"photo": ("p.jpg", b"\xff\xd8", evil)})
+    assert got["photo_data_url"].startswith("data:image/jpeg;base64,") and '"' not in got["photo_data_url"]

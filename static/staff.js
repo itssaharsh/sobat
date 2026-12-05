@@ -41,7 +41,7 @@ function helpCard(h) {
     <p class="need">${esc(h.need)}</p>
     ${h.wearing || h.destination ? `<p class="meta">${h.wearing ? `<span><b>Wearing</b>${esc(h.wearing)}</span>` : ''}${h.destination ? `<span><b>Going to</b>${esc(h.destination)}</span>` : ''}</p>` : ''}
     <p class="said">“${esc(h.heard)}”${h.language ? `<small>${esc(h.language)}</small>` : ''}</p>
-    ${h.photo ? `<img class="ph" alt="rider's photo" src="${h.photo}">` : ''}
+    ${h.photo ? `<img class="ph" alt="rider's photo" src="${esc(h.photo)}">` : ''}
     ${h.reply ? `<p class="sent"><b>Sent to rider (in their language)</b>“${esc(h.reply)}”</p>` : ''}
     ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`}
     <div class="row">
@@ -57,7 +57,7 @@ function reportCard(r) {
     <h2 lang="mr">${esc(mr || r.station)}<small>${esc(r.station)}</small></h2>
     <p class="need">${esc(r.description)}</p>
     ${r.heard ? `<p class="said">“${esc(r.heard)}”</p>` : ''}
-    ${r.photo ? `<img class="ph" alt="reported photo" src="${r.photo}">` : ''}
+    ${r.photo ? `<img class="ph" alt="reported photo" src="${esc(r.photo)}">` : ''}
     <div class="row">${r.status === 'open' ? `<button class="btn" data-ract="acknowledged">Acknowledge</button>` : ''}
       ${r.status !== 'fixed' ? `<button class="btn ghost" data-ract="fixed">Fixed</button>` : '<span class="done">Fixed</span>'}</div></article>`;
 }

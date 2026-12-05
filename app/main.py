@@ -45,6 +45,12 @@ def stations():
             "closed": sorted(metro.CLOSED), "source": metro.DATA["source"]}
 
 
+def photo_mime(photo):
+    """The client picks the content type and it ends up in an <img src> on the staff screen: allow image types only."""
+    m = (photo.content_type or "").lower()
+    return m if m in ("image/jpeg", "image/png", "image/webp", "image/gif") else "image/jpeg"
+
+
 @app.post("/api/talk")
 async def talk(session: str = Form(...), text: str = Form(None), station: str = Form(None),
                audio: UploadFile = File(None), photo: UploadFile = File(None)):
@@ -56,12 +62,12 @@ async def talk(session: str = Form(...), text: str = Form(None), station: str = 
         raise HTTPException(413, "too large")
     if not a and not (text or "").strip() and not p:
         raise HTTPException(400, "say or type something")
-    data_url = f"data:{photo.content_type or 'image/jpeg'};base64,{base64.b64encode(p).decode()}" if p else None
+    data_url = f"data:{photo_mime(photo)};base64,{base64.b64encode(p).decode()}" if p else None
     try:
         return await run_in_threadpool(  # a blocking Gemini call must not freeze the event loop (staff polling, other riders)
             agent.talk, session, audio=a, audio_mime=audio.content_type if audio else None,
             text=(text or "").strip()[:500] or None, photo_bytes=p,
-            photo_mime=photo.content_type if photo else None, photo_data_url=data_url, station=station)
+            photo_mime=photo_mime(photo) if photo else None, photo_data_url=data_url, station=station)
     except Exception as e:  # Gemini down after retries and fallback model
         return JSONResponse({"error": "gemini_unavailable", "detail": type(e).__name__}, status_code=503)
 
