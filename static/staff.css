@@ -85,16 +85,16 @@ button{font:inherit;cursor:pointer}
 .mic-reply.rec{background:var(--sos);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.8}}
 /* empty state */
-.empty{grid-column:1/-1;max-width:640px;margin:6vh auto 0;text-align:center;padding:0 44px 36px;background:var(--plate);border:2px solid var(--ink)}
+.empty{display:flex;flex-direction:column;grid-column:1/-1;max-width:640px;margin:6vh auto 0;text-align:center;padding:0 44px 36px;background:var(--plate);border:2px solid var(--ink)}
 .empty .kicker{margin:0 -44px 24px;padding:9px 20px;background:var(--sign);color:#fff;font:600 15px var(--font-body)}
-.empty h2{font:400 54px/1.1 var(--font-display);color:var(--ink);margin:10px 0 6px}
+.empty>:not(.kicker){order:1}.empty h2{font:400 54px/1.1 var(--font-display);color:var(--ink);margin:10px 0 6px}
 .empty h2 em{font-style:normal;color:var(--pink)}
 .empty .mr{font:400 22px/1.4 var(--font-display);color:var(--ink-2)}
 .empty p{font-size:18px;line-height:1.5;color:var(--ink-2);margin-top:12px}
-.empty .halo{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 6px var(--plate),0 0 0 9px var(--ink)}
+.empty .halo{order:1;width:56px;height:56px;margin:28px auto 6px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 6px var(--plate),0 0 0 9px var(--ink)}
 @media(max-width:1180px){
  .wrap{grid-template-columns:250px 1fr}
- .pillar h2{padding-left:28px}#line{left:28px;right:12px}.st b{max-width:150px;font-size:12.5px}.st.on b{font-size:14px}
+ .pillar h2{padding-left:28px}#line{left:28px;right:12px;top:126px}.st b{max-width:150px;font-size:12.5px}.st.on b{font-size:14px}
  .stage{padding:22px 24px 32px}.queue{grid-template-columns:1fr}.counts div{min-width:0;padding:8px 12px 6px}.counts dd{font-size:26px}
  .top{gap:14px}.card h2{font-size:30px}
 }
@@ -108,4 +108,4 @@ button{font:inherit;cursor:pointer}
 .typed:hover{color:var(--pink)}
 .demo-note{font:600 13px var(--font-body);color:var(--mute);margin:-4px 0 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .demo-note label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
-.demo-note select{padding:5px 10px;border:2px solid var(--ink);border-radius:0;background:var(--plate);font:700 13px var(--font-body);color:var(--ink);max-width:340px}
+.demo-note label{flex-wrap:wrap}.demo-note select{min-width:0;padding:5px 10px;border:2px solid var(--ink);border-radius:0;background:var(--plate);font:700 13px var(--font-body);color:var(--ink);max-width:340px}
