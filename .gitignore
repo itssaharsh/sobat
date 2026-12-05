@@ -44,3 +44,4 @@ storage_state*.json
 /docs/memory/
 /PROJECT_MEMORY.md
 /TASKS.md
+/.ondc-keys/

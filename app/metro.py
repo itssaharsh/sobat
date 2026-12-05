@@ -84,7 +84,7 @@ def plan_trip(from_station, to_station):
 
 
 # ---------------- state ----------------
-ORDERS, TICKETS, HELP, REPORTS = {}, {}, {}, {}
+ORDERS, TICKETS, HELP, REPORTS, QR_PNG = {}, {}, {}, {}, {}
 
 
 def _id(prefix):
@@ -99,10 +99,20 @@ def quote_ticket(session, from_station, to_station, passengers=1):
         return {"error": "station not open yet", "closed": trip["closed_on_route"]}
     n = max(1, min(int(passengers or 1), 6))
     oid = _id("ORD")
-    ORDERS[oid] = {"id": oid, "session": session, "trip": trip, "passengers": n,
-                   "total_inr": trip["fare_inr"] * n, "status": "awaiting_payment", "created": time.time()}
+    seller = None
+    if _ondc_on():  # the seller's quote is the price of record
+        from . import ondc
+        try:
+            seller = ondc.quote(trip["from"], trip["to"], n)
+        except ondc.OndcError as e:
+            return {"error": "ticketing unavailable, try again", "detail": str(e)}
+        trip = {**trip, "fare_inr": int(seller["unit_inr"])}
+        n = seller["sel"]["count"]
+    total = int(seller["total_inr"]) if seller else trip["fare_inr"] * n
+    ORDERS[oid] = {"id": oid, "session": session, "trip": trip, "passengers": n, "seller": seller,
+                   "total_inr": total, "status": "awaiting_payment", "created": time.time()}
     return {"order_id": oid, "from": trip["from"], "to": trip["to"], "passengers": n,
-            "fare_inr": trip["fare_inr"], "total_inr": trip["fare_inr"] * n,
+            "fare_inr": trip["fare_inr"], "total_inr": total,
             "needs_confirmation": True}
 
 
@@ -115,7 +125,11 @@ def pay_order(order_id, session=None):
     if o["status"] == "paid":
         return {"order_id": order_id, "status": "paid", "tickets": o["tickets"]}
     tickets = []
-    for _ in range(o["passengers"]):
+    if o.get("seller"):
+        tickets = _ondc_tickets(o)
+        if isinstance(tickets, dict):
+            return tickets
+    for _ in range(0 if tickets else o["passengers"]):
         tid = _id("TKT")
         payload = f"{tid}|{o['trip']['from']}|{o['trip']['to']}|{int(time.time())}"
         sig = hmac.new(TICKET_KEY, payload.encode(), hashlib.sha256).hexdigest()[:16]
@@ -128,7 +142,37 @@ def pay_order(order_id, session=None):
     return {"order_id": order_id, "status": "paid", "total_inr": o["total_inr"], "tickets": tickets}
 
 
+def _ondc_on():
+    return os.environ.get("TICKETING", "sandbox") == "ondc"
+
+
+def _ondc_tickets(o):
+    """confirm with the seller (after the rider paid); the seller's QR is the ticket."""
+    import base64
+    from . import ondc
+    try:
+        seller_oid, issued = ondc.confirm(o["seller"])
+    except ondc.OndcError as e:
+        return {"error": "ticket not issued, nothing was confirmed", "detail": str(e)}
+    o["seller_order_id"] = seller_oid
+    out = []
+    for t in issued:
+        tok = t["token"] or ""
+        png = tok.startswith("iVBOR")  # the spec examples carry a base64 PNG, not a string
+        tid = "TKT-" + t["number"].upper()
+        rec = {"id": tid, "from": o["trip"]["from"], "to": o["trip"]["to"], "from_mr": o["trip"]["from_mr"],
+               "to_mr": o["trip"]["to_mr"], "fare_inr": o["trip"]["fare_inr"], "qr": f"ONDC|{t['number']}" if png else tok,
+               "issued": time.time(), "ondc": True}
+        TICKETS[tid] = rec
+        if png:
+            QR_PNG[tid] = base64.b64decode(tok)
+        out.append(rec)
+    return out
+
+
 def verify_ticket(qr):
+    if any(t.get("ondc") and t["qr"] == qr for t in TICKETS.values()):
+        return True  # shortcut: the gate should ask the seller (status API); we only know what we were issued
     payload, _, sig = qr.rpartition("|")
     good = hmac.new(TICKET_KEY, payload.encode(), hashlib.sha256).hexdigest()[:16]
     return hmac.compare_digest(sig, good)

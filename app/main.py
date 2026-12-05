@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import hashlib
 import io
@@ -11,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, live, metro
+from . import agent, live, metro, ondc
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -20,6 +21,10 @@ MAX_PHOTO = 3 * 1024 * 1024
 
 app = FastAPI(title="Sobat")
 app.include_router(live.router)
+app.include_router(ondc.router)
+if ondc.MODE == "mock":  # the MOCK seller exists only in mock mode
+    from . import ondc_mock_bpp
+    app.include_router(ondc_mock_bpp.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -57,10 +62,11 @@ async def talk(session: str = Form(...), text: str = Form(None), station: str = 
         raise HTTPException(400, "say or type something")
     data_url = f"data:{photo.content_type or 'image/jpeg'};base64,{base64.b64encode(p).decode()}" if p else None
     try:
-        return agent.talk(session, audio=a, audio_mime=audio.content_type if audio else None,
-                          text=(text or "").strip()[:500] or None, photo_bytes=p,
-                          photo_mime=photo.content_type if photo else None, photo_data_url=data_url,
-                          station=station)
+        # off the event loop: ONDC ticketing blocks waiting for seller callbacks that this loop must serve
+        return await asyncio.to_thread(agent.talk, session, audio=a, audio_mime=audio.content_type if audio else None,
+                                       text=(text or "").strip()[:500] or None, photo_bytes=p,
+                                       photo_mime=photo.content_type if photo else None, photo_data_url=data_url,
+                                       station=station)
     except Exception as e:  # Gemini down after retries and fallback model
         return JSONResponse({"error": "gemini_unavailable", "detail": type(e).__name__}, status_code=503)
 
@@ -126,6 +132,8 @@ def ticket_qr(tid: str):
     t = metro.TICKETS.get(tid)
     if not t:
         raise HTTPException(404, "no such ticket")
+    if tid in metro.QR_PNG:
+        return Response(metro.QR_PNG[tid], media_type="image/png")
     buf = io.BytesIO()
     segno.make(t["qr"], error="m").save(buf, kind="svg", scale=6, border=2, dark="#1d1a24", light=None)
     return Response(buf.getvalue(), media_type="image/svg+xml")
