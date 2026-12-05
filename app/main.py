@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, announce, live, metro, tickets
+from . import agent, announce, live, metro, tickets, trains
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -23,6 +23,7 @@ app = FastAPI(title="Sobat")
 app.include_router(live.router)
 app.include_router(announce.router)
 app.include_router(tickets.router)
+app.include_router(trains.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

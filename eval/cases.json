@@ -1,4 +1,5 @@
 [
+ {"id": "en-next-train", "text": "Next train to Shivajinagar?", "expect": {"tool": "next_train", "towards": "Shivajinagar"}},
  {"id": "mr-ticket-2", "text": "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत", "expect": {"tool": "buy_ticket", "to": "Hinjawadi Phase 1", "passengers": 2}},
  {"id": "hi-ticket-1", "text": "वाकड चौक का एक टिकट दे दो", "expect": {"tool": "buy_ticket", "to": "Wakad Chowk", "passengers": 1}},
  {"id": "en-ticket-3", "text": "Three tickets to Balewadi High Street please", "expect": {"tool": "buy_ticket", "to": "Balewadi High Street", "passengers": 3}},
