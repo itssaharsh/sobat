@@ -1,17 +1,18 @@
 import base64
 import hashlib
 import io
+import os
 import time
 from pathlib import Path
 
 import segno
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, Request, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, live, metro
+from . import agent, live, metro, reports
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -103,17 +104,17 @@ def pay(order_id: str, session: str = Form(...)):
 def me(session: str):
     """What the rider's open requests look like now (guard accepted, replied)."""
     return {"help": [h for h in metro.HELP.values() if h["session"] == session],
-            "reports": [r for r in metro.REPORTS.values() if r["session"] == session]}
+            "reports": [r for r in metro.REPORTS.values() if session in r["sessions"]]}
 
 
 @app.get("/api/board")
 def board():
     """The staff screen: open help requests, reports and today's tickets, newest first."""
     help_ = sorted(metro.HELP.values(), key=lambda h: -h["created"])
-    reps = sorted(metro.REPORTS.values(), key=lambda r: -r["created"])
+    reps = sorted(metro.REPORTS.values(), key=reports.sort_key)
     paid = [o for o in metro.ORDERS.values() if o["status"] == "paid"]
     hide = lambda d: {k: v for k, v in d.items() if k != "session"}  # the board never needs rider session ids
-    return {"help": [hide(h) for h in help_[:50]], "reports": [hide(r) for r in reps[:50]],
+    return {"help": [hide(h) for h in help_[:50]], "reports": [reports.public(r) for r in reps[:50]],
             "tickets": {"count": sum(o["passengers"] for o in paid), "revenue_inr": sum(o["total_inr"] for o in paid),
                         "recent": [{"id": o["id"], "from": o["trip"]["from"], "to": o["trip"]["to"],
                                     "passengers": o["passengers"], "total_inr": o["total_inr"], "paid": o["paid"]}
@@ -154,6 +155,7 @@ async def help_reply(rid: str, text: str = Form(None), audio: UploadFile = File(
 class Update(BaseModel):
     status: str
     reply: str | None = None
+    name: str | None = None
 
 
 @app.post("/api/help/{rid}")
@@ -170,10 +172,48 @@ def update_help(rid: str, body: Update):
 @app.post("/api/reports/{rid}")
 def update_report(rid: str, body: Update):
     r = metro.REPORTS.get(rid)
-    if not r or body.status not in ("acknowledged", "fixed"):
+    if not r:
         raise HTTPException(404, "no such report")
-    r["status"] = body.status
-    return r
+    why = reports.advance(r, body.status, body.name)
+    if why:
+        raise HTTPException(409, why)
+    return reports.public(r)
+
+
+def _base(request):
+    return os.environ.get("PUBLIC_BASE_URL") or str(request.base_url)
+
+
+@app.get("/api/reports/{rid}/photo")
+def report_photo(rid: str):
+    r = metro.REPORTS.get(rid)
+    if not r or not r.get("photo") or not r.get("consent"):  # served only once the rider agreed to share it
+        raise HTTPException(404, "no photo")
+    head, _, b64 = r["photo"].partition(",")
+    return Response(base64.b64decode(b64), media_type=head[5:].split(";")[0] or "image/jpeg")
+
+
+@app.post("/api/reports/{rid}/consent")
+def report_consent(rid: str, request: Request, session: str = Form(...)):
+    """The rider taps "Send to Maha-Metro": that is consent. They get the prefilled link and send it themselves."""
+    r = metro.REPORTS.get(rid)
+    if not r or session not in r["sessions"]:
+        raise HTTPException(404, "no such report")
+    r["consent"] = True
+    c = reports.complaint(r, _base(request))
+    return {"link": reports.manual_link(c["text"], f"Complaint {rid}"), "text": c["text"]}
+
+
+@app.post("/api/reports/{rid}/send")
+def report_send(rid: str, request: Request):
+    """Staff: send through the configured adapter, or get the link to send by hand. Nothing is sent by default."""
+    r = metro.REPORTS.get(rid)
+    if not r:
+        raise HTTPException(404, "no such report")
+    try:
+        return reports.deliver(r, _base(request))
+    except Exception as e:
+        raise HTTPException(502, f"authority delivery failed: {type(e).__name__}")
 
 
 @app.get("/api/health")

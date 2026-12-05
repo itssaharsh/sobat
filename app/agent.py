@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from google import genai
 from google.genai import types
 
-from . import metro
+from . import metro, reports
 
 MODELS = [m for m in [os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"),
                       os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash")] if m]
@@ -46,7 +46,7 @@ Tools:
 - buy_ticket: creates a ticket order and returns the total. Then tell the rider the total and ask them to confirm.
 - confirm_payment: only after the rider clearly says yes (हो / हाँ / yes / ok) to an order in THIS conversation.
 - call_guard: the rider needs a person: wheelchair, blind or low vision, elderly, unwell, lost, a child alone, carrying heavy luggage. Include what they are wearing and where they are going if they said it. For an emergency (fall, fire, fainting, harassment) start need with "EMERGENCY", tell them the guards are alerted, and tell them to call 112; never say when help will arrive.
-- report_issue: something is dirty, broken, blocked, unsafe or not working at a station. If a photo is attached, describe what you see in it.
+- report_issue: something is dirty, broken, blocked, unsafe, unattended or not working at a station, or the rider lost something (category lost_and_found, with a description of the item). If a photo is attached, fill object, problem, location_hint and suggested_action from what you see. A bag or item nobody is with is unattended_item; a spill, smoke, sparks or damaged structure is safety_hazard.
 - station_info: entrances, neighbours, whether a station is open, hours.
 
 Rules:
@@ -90,11 +90,15 @@ TOOLS = [types.Tool(function_declarations=[
             "language": {"type": "STRING", "enum": ["mr", "hi", "en"], "description": "the language the rider is speaking"}},
             "required": ["need", "language"]}),
     types.FunctionDeclaration(
-        name="report_issue", description="File a problem report for station staff.",
+        name="report_issue", description="File a problem or lost-item report for station staff. With a photo, fill object, problem and location_hint from what you see.",
         parameters={"type": "OBJECT", "properties": {
-            "category": {"type": "STRING", "enum": ["cleanliness", "broken", "blocked", "safety", "lift_escalator", "other"]},
+            "category": {"type": "STRING", "enum": reports.CATEGORIES},
             "description": {"type": "STRING", "description": "in English, specific: what and where"},
-            "severity": {"type": "STRING", "enum": ["low", "medium", "high"]},
+            "object": {"type": "STRING", "description": "what is in the photo or what the rider means, e.g. lift, black backpack"},
+            "problem": {"type": "STRING", "description": "what is wrong with it"},
+            "severity": {"type": "STRING", "enum": reports.SEVERITIES},
+            "location_hint": {"type": "STRING", "description": "gate, platform or concourse, only if visible or said"},
+            "suggested_action": {"type": "STRING", "description": "what staff should do, in English"},
             "station": {"type": "STRING"}},
             "required": ["category", "description"]}),
     types.FunctionDeclaration(
@@ -133,8 +137,8 @@ def _run_tool(name, args, sid, sess, photo, actions):
                                language=args.get("language"), photo=photo, heard=None)
         kind = "help"
     elif name == "report_issue":
-        r = metro.report_issue(sid, station, args.get("category"), args.get("description"),
-                               args.get("severity", "medium"), photo=photo)
+        r = reports.file(sid, station, args.get("category"), args.get("description"), args.get("severity", "medium"),
+                         photo=photo, **{k: args.get(k) for k in ("object", "problem", "location_hint", "suggested_action")})
         kind = "report"
     elif name == "station_info":
         r = metro.station_info(args.get("station"))
@@ -210,6 +214,8 @@ def talk(sid, *, audio=None, audio_mime=None, text=None, photo_bytes=None, photo
     if any(a["type"] == "help" and str(metro.HELP.get(a["data"].get("request_id"), {}).get("need", "")).upper()
            .startswith("EMERGENCY") for a in actions):
         reply = SOS_REPLY.get(lang, SOS_REPLY["en"])  # an emergency gets fixed words, never a model's promise
+    if any(a["type"] == "report" and a["data"].get("emergency") for a in actions):
+        reply = SOS_REPLY.get(lang, SOS_REPLY["en"])  # unattended items and hazards get the same fixed words
     for a in actions:  # the guard's card shows the rider's own words
         if a["type"] in ("help", "report"):
             rec = (metro.HELP if a["type"] == "help" else metro.REPORTS).get(
