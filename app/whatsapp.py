@@ -269,7 +269,9 @@ def order_info(request: Request, order_id: str):
             "to_mr": t.get("to_mr"), "passengers": o["passengers"], "fare_inr": t["fare_inr"],
             "total_inr": o["total_inr"], "tickets": [x["id"] for x in o.get("tickets", [])],
             "banner": payments.banner(), "mode": payments.mode(),
-            "pay_url": payments.pay_url(o, base_url(request)) if payments.mode() == "razorpay" and o["status"] != "paid" else None}
+            "pay_url": payments.pay_url(o, base_url(request)) if payments.mode() == "razorpay" and o["status"] != "paid" else None,
+            # the rider page polls this after the Razorpay tab: hand back the issued tickets (the order id is the capability)
+            "issued": [{k: v for k, v in x.items() if k != "session"} for x in o.get("tickets", [])] if o["status"] == "paid" else []}
 
 
 @router.post("/api/whatsapp/order/{order_id}/pay")
