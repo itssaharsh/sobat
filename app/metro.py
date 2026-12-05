@@ -39,9 +39,9 @@ _SCALE = LINE_KM / _CUM[-1]
 
 def find_station(name):
     """Match a spoken or typed station name (English or Marathi, partial) to a Pink Line station."""
-    if not name:
+    q = (name or "").strip().lower()
+    if not q:  # "" is a substring of every name and would match the first station
         return None
-    q = name.strip().lower()
     for s in STATIONS:
         if q in (s["name"].lower(), (s.get("name_mr") or "").lower()):
             return s

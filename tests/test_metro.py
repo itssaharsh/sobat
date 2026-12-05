@@ -29,5 +29,9 @@ def test_quote_needs_payment_then_issues_signed_tickets():
     assert metro.pay_order(q["order_id"], session="s1")["tickets"] == paid["tickets"]  # paying twice issues nothing new
 
 
+def test_blank_station_is_not_a_match():
+    assert metro.find_station("  ") is None and "error" in metro.plan_trip(" ", "Aundh")
+
+
 def test_unknown_station_is_an_error_not_a_guess():
     assert "error" in metro.plan_trip("Mars", "District Court")
