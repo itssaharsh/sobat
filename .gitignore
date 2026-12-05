@@ -45,3 +45,4 @@ storage_state*.json
 /PROJECT_MEMORY.md
 /TASKS.md
 !.env.example
+/.ondc-keys/
