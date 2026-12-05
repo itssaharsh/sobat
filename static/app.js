@@ -224,18 +224,28 @@ async function startRec() {
   return true;
 }
 function stopRec() { if (rec?.state === 'recording') rec.stop(); toggled = false; }
+let held = false, starting = false;
 mic.addEventListener('pointerdown', async e => {
   e.preventDefault();
-  if (busy || live) return;
+  if (busy || live || starting) return;
   if (rec) return stopRec();
-  t0 = Date.now(); await startRec();
+  mic.setPointerCapture?.(e.pointerId);  // the release counts even if the finger slides off the button
+  held = true; starting = true;
+  const ok = await startRec(); starting = false;
+  if (!ok) return;
+  if (held) t0 = Date.now();
+  else { toggled = true; micLabel.textContent = 'बोला, मग पुन्हा दाबा'; }  // released while the mic was opening: keep recording, tap to send
 });
-mic.addEventListener('pointerup', () => {
-  if (!rec) return;
+const release = () => {
+  held = false;
+  if (rec?.state !== "recording" || starting) return;
   if (Date.now() - t0 < 400) { toggled = true; micLabel.textContent = 'बोला, मग पुन्हा दाबा'; return; }
   if (!toggled) stopRec();
-});
-mic.addEventListener('keydown', async e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rec ? stopRec() : await startRec(); } });
+};
+mic.addEventListener('pointerup', release);
+mic.addEventListener('pointercancel', release);  // a touch that turns into a scroll or system gesture
+mic.addEventListener('contextmenu', e => e.preventDefault());  // long-press menu on phones
+mic.addEventListener('keydown', async e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.repeat || starting) return; rec ? stopRec() : await startRec(); } });
 
 // ---------- Live conversation (Gemini Live API, streaming both ways) ----------
 let live = false, liveHeard = null, liveSaid = null;
