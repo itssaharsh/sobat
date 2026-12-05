@@ -1,0 +1,38 @@
+/* Station announcements. Flat signage plates: 2px ink borders, no shadow, no gradient, no pill. */
+/* rider strip, first child of .plaque (which pads 38px, 16px on phones) */
+#ann { margin: 0 -38px 18px; border-bottom: 2px solid var(--ink); background: var(--pink); color: #fff; }
+#ann.ann-delay { background: #F2A900; color: var(--ink); }
+#ann.ann-emergency { background: var(--sos, #C4221F); color: #fff; }
+#ann .ann-k { display: flex; align-items: center; gap: 12px; padding: 6px 38px; background: var(--sign); color: #fff; font: 600 14px var(--font-body, 'Mukta', sans-serif); }
+#ann .ann-k span:first-child { font: 400 16px var(--font-display, serif); }
+#ann .ann-k button { margin-left: auto; width: 32px; height: 32px; border: 2px solid #fff; background: transparent; color: #fff; font: 700 20px/1 var(--font-body, sans-serif); cursor: pointer; }
+#ann .ann-big { padding: 14px 38px 6px; font: 400 28px/1.3 var(--font-display, 'Tiro Devanagari Marathi', serif); }
+#ann .ann-big[lang="en"] { font: 800 26px/1.25 var(--font-body, 'Mukta', sans-serif); padding-bottom: 14px; }
+#ann .ann-en { padding: 0 38px 14px; font: 600 15px/1.35 var(--font-body, 'Mukta', sans-serif); }
+@media (max-width: 700px) {
+  #ann { margin: 0 -16px 12px; }
+  #ann .ann-k, #ann .ann-big, #ann .ann-en { padding-left: 16px; padding-right: 16px; }
+  #ann .ann-big { font-size: 22px; }
+}
+
+/* staff panel */
+#ann-panel { margin: 0 0 18px; background: var(--plate, #fff); border: 2px solid var(--ink, #111417); }
+#ann-panel > h2 { padding: 8px 16px; background: var(--sign, #15181C); color: #fff; font: 400 20px var(--font-display, serif); }
+#ann-panel > h2 small { margin-left: 10px; font: 600 14px var(--font-body, 'Mukta', sans-serif); }
+#ann-panel .a-body { display: grid; gap: 10px; padding: 14px 16px; }
+#ann-panel textarea, #ann-panel select { width: 100%; padding: 8px 10px; border: 2px solid var(--ink, #111417); border-radius: 0; background: var(--plate, #fff); color: var(--ink, #111417); font: 400 17px var(--font-body, 'Mukta', sans-serif); }
+#ann-panel .a-row { display: flex; flex-wrap: wrap; gap: 10px; }
+#ann-panel .a-row label { flex: 1 1 200px; font: 600 13px var(--font-body, 'Mukta', sans-serif); }
+#ann-panel .a-row select { margin-top: 3px; }
+#ann-panel button { padding: 10px 16px; border: 2px solid var(--ink, #111417); border-radius: 0; background: var(--pink, #D4137A); color: #fff; font: 700 16px var(--font-body, 'Mukta', sans-serif); cursor: pointer; touch-action: none; }
+#ann-panel button.a-mic { background: var(--plate, #fff); color: var(--ink, #111417); }
+#ann-panel button.a-mic.rec { background: var(--sos, #C4221F); color: #fff; }
+#ann-panel button:disabled { opacity: .5; }
+#ann-panel .a-msg { font: 600 14px var(--font-body, 'Mukta', sans-serif); color: var(--sos, #C4221F); }
+#ann-list { border-top: 2px solid var(--ink, #111417); }
+#ann-list article { padding: 10px 16px; border-bottom: 1px solid var(--rule, #D3CFC5); border-left: 8px solid var(--pink, #D4137A); }
+#ann-list article.delay { border-left-color: #F2A900; }
+#ann-list article.emergency { border-left-color: var(--sos, #C4221F); }
+#ann-list .a-meta { font: 600 12px var(--font-body, 'Mukta', sans-serif); color: var(--mute, #6B6F76); text-transform: uppercase; }
+#ann-list p { margin-top: 3px; font: 400 17px/1.35 var(--font-body, 'Mukta', sans-serif); }
+#ann-list p:first-of-type { font-family: var(--font-display, serif); font-size: 19px; }
