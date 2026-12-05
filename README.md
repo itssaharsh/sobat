@@ -2,6 +2,8 @@
 
 **Sobat** (सोबत, Marathi for "together", "a companion") is the Pune Metro Pink Line (Line 3, Maan to District Court, 23 stations) as one voice agent. A rider speaks or types in Marathi, Hindi or English, mixed is fine, and can add a photo. Say "my grandmother is in a wheelchair, blue saree, going to Aundh" in Hindi: the guards' screen shows the need, the clothing and the destination, a guard answers in Marathi, and the rider hears the answer in Hindi. The same sentence-in, action-out loop buys the ticket, plans the trip, files a photo report and answers about the station, and every reply is spoken in the rider's own language. Built solo on 5 Dec 2026 for GDG Pune "Build with Gemini: Pune Metro Edition", begun on a moving Pink Line train.
 
+![Sobat: a Hindi request for a grandmother in a wheelchair reached the guards; the guard answered in Marathi and the rider reads and hears it in Hindi](docs/sobat-rider.png)
+
 Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways and calls the same tools mid-sentence (first spoken audio about 1 s after a request, measured on Cloud Run on 5 Dec).
 
 ## Try it
@@ -12,6 +14,15 @@ Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways 
 - Code: https://github.com/itssaharsh/sobat
 
 Open the rider page on a phone, hold the mic and say anything. Keep /staff open on a second screen to watch requests land.
+
+## For judges
+
+| Criterion | Where to see it |
+|---|---|
+| Impact (40) | A rider who today must find a counter to ask for help says one sentence in their own language, and the guard's answer comes back in that language (`/both` shows both sides). The same sentence-in, action-out loop covers tickets, trips, reports and station questions |
+| Technical depth and execution (30) | One Gemini call hears the audio itself (no speech-to-text), reads a photo and picks tools by function calling; a second Gemini agent translates the guard; Gemini Live streams both ways. Eval on the live service: 13/13 typed, 8/8 spoken (see Eval) |
+| Creativity (20) | Two people, two languages, one sentence each: rider and guard never share a language and never need to |
+| Presentation (10) | The page opens on a replay of a real run; `/both` lets one person play rider and guard; slides at `/static/slides.html` |
 
 ## The problem
 
@@ -69,7 +80,7 @@ How each Gemini capability is used:
 - **Second agent.** The staff agent takes the guard's Marathi voice or typed reply and rewrites it for the rider in the rider's language, keeping every fact.
 - **Fallback routes.** Vertex asia-south1, then Vertex global, then Gemini 3.8 Flash.
 
-Measured latency on Vertex asia-south1: in the eval below, the median turn took 3.2 s typed and 3.8 s from audio (two model calls when a tool runs); speech about 0.9 s once warm.
+Measured latency on Vertex asia-south1: in the eval below, run against the live service, the median turn took 2.4 s typed and 3.7 s from audio, timed on the server (two model calls when a tool runs); speech about 0.9 s once warm.
 
 ## What's real and what's sandbox
 
@@ -88,12 +99,12 @@ Measured latency on Vertex asia-south1: in the eval below, the median turn took 
 
 ## Eval
 
-`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match. On 5 Dec 2026:
+`eval/run_eval.py` sends labelled requests to the agent and passes a case when the first tool and every expected field match, and, for a guard call, when the reply promises no time or action ("soon", "लवकर", "जल्द" and others). On 5 Dec 2026, against the live Cloud Run service:
 
 | Kind | Cases | Correct | Median time |
 |---|---|---|---|
-| Typed (Marathi, Hindi, English, mixed) | 12 | 12 | 3.2 s |
-| Spoken, synthetic: Cloud TTS voices Sobat never uses, with brown noise mixed under the voice (`scripts/make_voice_clips.py`) | 8 | 8 | 3.8 s |
+| Typed (Marathi, Hindi, English, mixed, plus one that must ask which station first) | 13 | 13 | 2.4 s |
+| Spoken, synthetic: Cloud TTS voices Sobat never uses, with brown noise mixed under the voice (`scripts/make_voice_clips.py`) | 8 | 8 | 3.7 s |
 
 The spoken cases go to Gemini as audio, with no transcript. They are synthetic speakers, not riders; recordings from real riders are the next cases to add.
 

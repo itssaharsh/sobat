@@ -5,7 +5,8 @@
   "ok": true,
   "why": "",
   "heard": "मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत",
-  "s": 14.0
+  "s": 3.6,
+  "wall_s": 4.1
  },
  {
   "id": "hi-ticket-1",
@@ -13,7 +14,8 @@
   "ok": true,
   "why": "",
   "heard": "वाकड चौक का एक टिकट दे दो",
-  "s": 2.8
+  "s": 8.6,
+  "wall_s": 8.9
  },
  {
   "id": "en-ticket-3",
@@ -21,7 +23,8 @@
   "ok": true,
   "why": "",
   "heard": "Three tickets to Balewadi High Street please",
-  "s": 3.3
+  "s": 12.1,
+  "wall_s": 13.4
  },
  {
   "id": "mix-ticket",
@@ -29,7 +32,8 @@
   "ok": true,
   "why": "",
   "heard": "University la jaycha ahe, ek ticket",
-  "s": 2.3
+  "s": 2.4,
+  "wall_s": 2.6
  },
  {
   "id": "mr-trip",
@@ -37,7 +41,8 @@
   "ok": true,
   "why": "",
   "heard": "वाकड चौकला किती वेळ लागेल?",
-  "s": 1.9
+  "s": 2.2,
+  "wall_s": 2.5
  },
  {
   "id": "en-trip-fare",
@@ -45,7 +50,8 @@
   "ok": true,
   "why": "",
   "heard": "How much is it to Maan?",
-  "s": 1.7
+  "s": 1.7,
+  "wall_s": 2.2
  },
  {
   "id": "hi-help-wheel",
@@ -53,7 +59,8 @@
   "ok": true,
   "why": "",
   "heard": "मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है",
-  "s": 2.9
+  "s": 2.9,
+  "wall_s": 3.3
  },
  {
   "id": "mr-help-blind",
@@ -61,7 +68,8 @@
   "ok": true,
   "why": "",
   "heard": "मला नीट दिसत नाही, कोणीतरी मदत करा, मी लाल शर्ट घातला आहे",
-  "s": 2.5
+  "s": 3.3,
+  "wall_s": 3.6
  },
  {
   "id": "en-sos",
@@ -69,7 +77,8 @@
   "ok": true,
   "why": "",
   "heard": "Someone just fainted near the ticket gate!",
-  "s": 2.7
+  "s": 2.4,
+  "wall_s": 2.6
  },
  {
   "id": "en-report-lift",
@@ -77,7 +86,8 @@
   "ok": true,
   "why": "",
   "heard": "The lift at Shivajinagar Gate 1 is not working",
-  "s": 2.4
+  "s": 2.3,
+  "wall_s": 2.5
  },
  {
   "id": "mr-report-dirty",
@@ -85,7 +95,8 @@
   "ok": true,
   "why": "",
   "heard": "प्लॅटफॉर्मवर खूप कचरा पडला आहे",
-  "s": 3.1
+  "s": 2.2,
+  "wall_s": 2.5
  },
  {
   "id": "hi-info",
@@ -93,7 +104,8 @@
   "ok": true,
   "why": "",
   "heard": "शिवाजीनगर स्टेशन खुला है क्या?",
-  "s": 2.7
+  "s": 1.8,
+  "wall_s": 2.1
  },
  {
   "id": "mr-ambiguous",
@@ -101,7 +113,8 @@
   "ok": true,
   "why": "",
   "heard": "हिंजवडीला एक तिकीट द्या",
-  "s": 1.8
+  "s": 1.6,
+  "wall_s": 2.6
  },
  {
   "id": "v-mr-ticket-3",
@@ -109,7 +122,8 @@
   "ok": true,
   "why": "",
   "heard": "शिवाजीनगरची तीन तिकीटं द्या",
-  "s": 3.3
+  "s": 2.9,
+  "wall_s": 3.2
  },
  {
   "id": "v-mr-trip",
@@ -117,15 +131,17 @@
   "ok": true,
   "why": "",
   "heard": "हिंजवडी फेज एकला जायला किती वेळ लागेल?",
-  "s": 4.4
+  "s": 2.7,
+  "wall_s": 3.2
  },
  {
   "id": "v-mr-en-mix",
   "kind": "voice-synthetic",
   "ok": true,
   "why": "",
-  "heard": "बालेवाडी हाय स्ट्रीटला जायचं आहे. Two tickets please.",
-  "s": 4.4
+  "heard": "बालेवाडी हाय स्ट्रीटला जायचंय. २ तिकीट्स प्लीज.",
+  "s": 3.8,
+  "wall_s": 4.2
  },
  {
   "id": "v-hi-guard-blind",
@@ -133,7 +149,8 @@
   "ok": true,
   "why": "",
   "heard": "मेरे पापा देख नहीं सकते। सफेद कुर्ता पहना है, उन्हें औंध जाना है।",
-  "s": 6.4
+  "s": 3.7,
+  "wall_s": 4.2
  },
  {
   "id": "v-hi-emergency",
@@ -141,15 +158,17 @@
   "ok": true,
   "why": "",
   "heard": "जल्दी आइए, यहाँ एक आदमी गिर गया है और बेहोश है।",
-  "s": 3.9
+  "s": 4.2,
+  "wall_s": 6.9
  },
  {
   "id": "v-hinglish-ticket",
   "kind": "voice-synthetic",
   "ok": true,
   "why": "",
-  "heard": "भैया यूनिवर्सिटी के दो टिकट चाहिए।",
-  "s": 3.9
+  "heard": "भैया यूनिवर्सिटी के दो टिकट चाहिए",
+  "s": 3.0,
+  "wall_s": 3.7
  },
  {
   "id": "v-en-report",
@@ -157,7 +176,8 @@
   "ok": true,
   "why": "",
   "heard": "The escalator at Wakad Chowk has stopped and people are stuck on it.",
-  "s": 4.0
+  "s": 3.3,
+  "wall_s": 4.3
  },
  {
   "id": "v-en-guard",
@@ -165,6 +185,7 @@
   "ok": true,
   "why": "",
   "heard": "My mother uses a wheelchair, she is in a green sari, and she needs to get to Maan.",
-  "s": 4.0
+  "s": 3.8,
+  "wall_s": 7.7
  }
 ]
