@@ -4,63 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobat: say it once, the Pune Metro does the rest</title>
-<meta name="description" content="Speak Marathi, Hindi or English. Sobat plans your Pink Line trip, buys the ticket, calls a guard to you and reports problems, powered by Gemini.">
+<meta name="description" content="Speak Marathi, Hindi or English. Sobat buys your Pink Line ticket, calls a guard to you, plans the trip and files complaints, powered by Gemini.">
+<meta property="og:title" content="Sobat: say it once, the Pune Metro does the rest">
+<meta property="og:description" content="One voice for the Pune Metro Pink Line, in Marathi, Hindi or English. Built with Gemini.">
 <link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 <script type="module" src="/static/app.js"></script>
 </head>
-<body class="rider">
-<header class="top">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Sobat <span class="brand-mr" lang="mr">सोबत</span></a>
-  <label class="where">You are at
-    <select id="station" aria-label="Your station"></select>
-  </label>
-  <a class="staff-link" href="/staff" target="_blank" rel="noopener">Staff screen</a>
-</header>
-
-<main class="stage">
-  <section class="ask">
-    <h1><span lang="mr">एकदा सांगा.</span> The metro does the rest.</h1>
-    <p class="lede">Speak Marathi, Hindi or English. Sobat plans the trip, buys the ticket, calls a guard to you, or reports a problem.</p>
-
-    <div class="talk">
-      <button id="mic" class="mic" aria-label="Hold to talk, or tap to start and tap again to send">
-        <span class="mic-dot" aria-hidden="true"></span><span class="mic-label">Hold to talk</span>
-      </button>
-      <form id="form" class="type">
-        <label class="cam" title="Add a photo">
-          <input id="photo" type="file" accept="image/*" capture="environment" hidden>
-          <span aria-hidden="true">📷</span><span class="sr">Add a photo</span>
-        </label>
-        <span id="photo-chip" class="chip" hidden><img alt="photo to send"><button type="button" id="photo-clear" aria-label="Remove photo">×</button></span>
-        <input id="text" autocomplete="off" placeholder="…or type: मला शिवाजीनगरला जायचंय" aria-label="Type your question">
-        <button class="btn" type="submit">Send</button>
-      </form>
-      <label class="mute"><input id="mute" type="checkbox"> Mute voice</label>
-    </div>
-
-    <div class="try">
-      <span>Try these</span>
-      <button data-try="मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत" lang="mr">मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत</button>
-      <button data-try="मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है" lang="hi">मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है</button>
-      <button data-try="The lift at Shivajinagar Gate 1 is not working and there is water on the floor">The lift at Shivajinagar Gate 1 is not working</button>
-      <button data-try="वाकड चौकला किती वेळ लागेल?" lang="mr">वाकड चौकला किती वेळ लागेल?</button>
-    </div>
-
-    <div class="convo">
-      <div class="convo-head"><p id="replay-note" class="note" hidden></p><button id="clear" class="link">Clear</button></div>
-      <div id="log" class="log" aria-live="polite"></div>
-    </div>
+<body>
+<div class="wrap">
+  <section class="pillar" aria-label="Pune Metro Pink Line, Maan to District Court">
+    <h2>गुलाबी मार्ग · Pink Line</h2>
+    <ol data-line id="line"></ol>
   </section>
 
-  <section class="result">
-    <svg id="map" class="map" role="img" aria-label="Pune Metro Pink Line, Maan to District Court"></svg>
-    <div id="results" class="results"></div>
-  </section>
-</main>
+  <main>
+    <header class="bar">
+      <a class="brand" href="/"><span class="dot" aria-hidden="true"></span><span>Sobat · सोबत</span></a>
+      <label class="where"><span>You are at</span><select id="station" aria-label="Your station"></select></label>
+      <a class="staff-link" href="/staff" target="_blank" rel="noopener">Staff screen&nbsp;↗</a>
+    </header>
 
-<footer class="foot">
-  <p>Real: Gemini on Vertex AI hears, decides and speaks; station data from OpenStreetMap; tickets are signed QR codes. Sandbox: payment (no Pink Line ticketing API is public). Built on the Pink Line, 5 Dec 2026.</p>
-</footer>
+    <section class="plaque">
+      <div class="kicker"><span>मराठी · हिंदी · English</span><span>बोला किंवा लिहा</span></div>
+      <h1>Sobat: <em>एकदा बोला,</em> काम होईल.</h1>
+      <p class="sub">तिकीट, मदत, मार्ग, तक्रार. एकाच ठिकाणी.<i>Speak Marathi, Hindi or English. Sobat buys the ticket, calls a guard, plans the trip, files the complaint.</i></p>
+
+      <div class="convo">
+        <div class="convo-head"><p id="replay-note" class="note" hidden></p><button id="clear" class="link" hidden>Clear</button></div>
+        <div id="log" class="chat" aria-live="polite"></div>
+      </div>
+
+      <div class="dock">
+        <div class="controls">
+          <button id="mic" class="mic" aria-label="Hold to talk, or tap to start and tap again to send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
+          </button>
+          <div class="mic-l" id="mic-l">धरून ठेवा आणि बोला<span>Hold to talk</span></div>
+          <form id="form" class="type">
+            <span id="photo-chip" class="pchip" hidden><img alt="photo to send"><button type="button" id="photo-clear" aria-label="Remove photo">×</button></span>
+            <input id="text" autocomplete="off" placeholder="किंवा येथे लिहा… or type" aria-label="Type your request">
+            <button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <label class="cam" title="Add a photo">
+            <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>
+            <span class="sr">Add a photo</span>
+          </label>
+          <button id="live" class="live-btn" aria-pressed="false" title="Talk freely: Gemini Live streams both ways"><span aria-hidden="true"></span>Live<small>थेट संवाद</small></button>
+        </div>
+        <div class="chips"><span>Try these</span>
+          <button class="chip" data-try="मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत" lang="mr">मला हिंजवडी फेज १ ला दोन तिकीट पाहिजेत</button>
+          <button class="chip" data-try="मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें वाकड चौक जाना है" lang="hi">मेरी दादी व्हीलचेयर पर हैं…</button>
+          <button class="chip" data-try="The lift at Shivajinagar Gate 1 is not working and there is water on the floor">The lift at Shivajinagar Gate 1 is not working</button>
+          <button class="chip" data-try="वाकड चौकला किती वेळ लागेल?" lang="mr">वाकड चौकला किती वेळ लागेल?</button>
+          <label class="mute"><input id="mute" type="checkbox"> आवाज बंद · Mute</label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside>
+    <div class="tk-label">तुमच्यासाठी केलेले · Done for you</div>
+    <div id="results" class="stack"></div>
+    <p class="real">Real: Gemini on Vertex AI hears, decides and acts; stations from OpenStreetMap; tickets are signed QR codes. Sandbox: payment, since no Pink Line ticketing API is public.</p>
+  </aside>
+</div>
 </body>
 </html>

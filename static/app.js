@@ -1,22 +1,68 @@
-import { drawLine } from './line.js';
+import { startLive, stopLive } from './live.js';
 
 const $ = s => document.querySelector(s);
-const SID = localStorage.oneStopSid || (localStorage.oneStopSid = crypto.randomUUID().replace(/-/g, '').slice(0, 20));
-let STATIONS = [], CONFIG = {}, photo = null, busy = false, route = [];
-let station = localStorage.oneStopStation || 'District Court (Pink Line)';
-const log = $('#log'), results = $('#results'), map = $('#map');
+const SID = localStorage.sobatSid || (localStorage.sobatSid = crypto.randomUUID().replace(/-/g, '').slice(0, 20));
+let STATIONS = [], CONFIG = {}, photo = null, busy = false;
+let station = localStorage.sobatStation || 'District Court (Pink Line)';
+const log = $('#log'), results = $('#results'), line = $('#line');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SHORT = {
+  'Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi': 'शिवाजी महाराज चौक',
+  'Shree Shiv Chhatrapati Sports Complex Mahalunge': 'क्रीडा संकुल महाळुंगे',
+  'R K Laxman Museum Balewadi': 'आर के लक्ष्मण म्युझियम',
+  'Savitribai Phule Pune University': 'पुणे विद्यापीठ',
+  'District Court (Pink Line)': 'जिल्हा न्यायालय',
+  'Maan MIDC Circle - Phase 2': 'माण एमआयडीसी',
+};
+const mr = s => SHORT[s.name] || s.name_mr || s.name;
+const deva = n => String(n).replace(/\d/g, d => '०१२३४५६७८९'[d]);
 
-function redraw() { drawLine(map, STATIONS, { route, labels: [station] }); }
+// ---------- the Pink Line pillar ----------
+function buildLine() {
+  line.innerHTML = STATIONS.map((s, i) => `<li class="st" data-i="${i}" title="${esc(s.name)}"><i></i><b lang="mr">${esc(mr(s))}</b></li>`).join('');
+  line.querySelectorAll('.st').forEach(li => li.addEventListener('click', () => setStation(STATIONS[li.dataset.i].name)));
+  markCurrent();
+}
+function markCurrent() {
+  line.querySelectorAll('.st').forEach((li, i) => li.classList.toggle('cur', STATIONS[i].name === station));
+  if (!line.dataset.route) { const i = STATIONS.findIndex(s => s.name === station); const f = i / (STATIONS.length - 1); line.style.setProperty('--to', f); line.style.setProperty('--from', f); }
+}
+let lightTimer = [];
+function lightRoute(path) {
+  lightTimer.forEach(clearTimeout); lightTimer = [];
+  const idx = path.map(n => STATIONS.findIndex(s => s.name === n)).filter(i => i >= 0);
+  if (idx.length < 2) return;
+  const n = STATIONS.length - 1, lo = Math.min(...idx), hi = Math.max(...idx);
+  const lis = [...line.querySelectorAll('.st')];
+  lis.forEach(li => li.classList.remove('lit', 'end'));
+  line.dataset.route = '1';
+  const start = idx[0] / n;
+  line.style.setProperty('--to', start); line.style.setProperty('--from', start);
+  requestAnimationFrame(() => { line.style.setProperty('--to', lo / n); line.style.setProperty('--from', hi / n); });
+  idx.forEach((i, k) => lightTimer.push(setTimeout(() => lis[i].classList.add('lit'), 75 * k)));
+  [idx[0], idx.at(-1)].forEach(i => lis[i].classList.add('end'));
+}
+function setStation(name) {
+  station = name; localStorage.sobatStation = name; $('#station').value = name;
+  delete line.dataset.route; line.querySelectorAll('.st').forEach(li => li.classList.remove('lit', 'end'));
+  markCurrent();
+}
+const pathBetween = (a, b) => {
+  const p = STATIONS.map(s => s.name), i = p.indexOf(a), j = p.indexOf(b);
+  return i < 0 || j < 0 ? [] : i < j ? p.slice(i, j + 1) : p.slice(j, i + 1).reverse();
+};
 
+// ---------- conversation ----------
 function bubble(who, text, extra = '') {
   const el = document.createElement('div');
-  el.className = `msg ${who}`;
-  el.innerHTML = `<p lang="${who === 'rider' ? '' : 'mr'}">${esc(text)}</p>${extra}`;
+  const label = who.startsWith('rider') ? 'तुम्ही · You' : who.includes('guard') ? 'Guard · रक्षक' : 'Sobat';
+  el.className = `m ${who}${who === 'rider' && String(text).length <= 3 ? ' short' : ''}`;
+  el.innerHTML = `<small>${label}</small><p>${esc(text)}</p>${extra}`;
   log.append(el);
   log.scrollTop = log.scrollHeight;
   return el;
 }
+const toolsHTML = (trace, ms) => trace?.length ? `<div class="tools">${trace.map(t => `<span class="tool">${esc(t.tool)}()</span>`).join('')}${ms ? `<span class="ms">${(ms / 1000).toFixed(1)} s · Gemini</span>` : ''}</div>` : '';
 
 function card(html, cls = '') {
   const el = document.createElement('article');
@@ -26,93 +72,104 @@ function card(html, cls = '') {
   return el;
 }
 
-function ticketHTML(t, qrSrc) {
-  return `<div class="ticket">
-    <div class="ticket-qr"><img alt="QR ticket ${esc(t.id)}" src="${qrSrc || `/api/tickets/${encodeURIComponent(t.id)}/qr.svg`}"></div>
-    <div class="ticket-body">
-      <div class="ticket-line">गुलाबी लाईन · Pink Line</div>
-      <div class="ticket-route"><b lang="mr">${esc(t.from_mr || t.from)}</b><span>→</span><b lang="mr">${esc(t.to_mr || t.to)}</b></div>
-      <div class="ticket-en">${esc(t.from)} → ${esc(t.to)}</div>
-      <div class="ticket-meta"><span>₹${esc(t.fare_inr)}</span><span>${esc(t.id)}</span></div>
-    </div></div>`;
+function ticketHTML(t, i, n, qrSrc) {
+  return `<article class="card ticket">
+    <div class="kick"><span>Pink Line · तिकीट ${deva(i + 1)}/${deva(n)}</span><span>QR</span></div>
+    <div class="tk-route" lang="mr">${esc(t.from_mr || t.from)} → ${esc(t.to_mr || t.to)}<span>${esc(t.from)} → ${esc(t.to)}</span></div>
+    <div class="tk-row"><img alt="QR ticket ${esc(t.id)}" src="${qrSrc || `/api/tickets/${encodeURIComponent(t.id)}/qr.svg`}">
+      <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div></div></div></article>`;
 }
 
 function renderAction(a, { replay = false, qr = {} } = {}) {
   const d = a.data;
   if (a.type === 'trip') {
-    route = d.path; redraw();
-    card(`<h3>${esc(d.from)} → ${esc(d.to)}</h3>
-      <p class="facts"><span>${d.stops} stops</span><span>${esc(d.direction)}</span><span>₹${d.fare_inr}</span><span>about ${d.minutes} min</span></p>`, 'trip');
+    lightRoute(d.path);
+    card(`<div class="kick"><span>मार्ग · Trip</span><span>${esc(d.direction)}</span></div>
+      <h3 lang="mr">${esc(d.from_mr || d.from)} → ${esc(d.to_mr || d.to)}</h3><p class="en">${esc(d.from)} → ${esc(d.to)}</p>
+      <p class="facts"><span><b>${d.stops}</b> stops</span><span><b>₹${d.fare_inr}</b> fare</span><span><b>~${d.minutes}</b> min</span></p>`, 'trip');
   } else if (a.type === 'quote') {
-    route = []; const p = STATIONS.map(s => s.name); const i = p.indexOf(d.from), j = p.indexOf(d.to);
-    if (i >= 0 && j >= 0) { route = (i < j ? p.slice(i, j + 1) : p.slice(j, i + 1).reverse()); redraw(); }
-    const wa = CONFIG.whatsapp ? `<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=Hi">Official ticket on WhatsApp</a>` : '';
-    const el = card(`<h3>${d.passengers} × ${esc(d.from)} → ${esc(d.to)}</h3>
-      <p class="facts"><span>₹${d.fare_inr} each</span><span class="total">₹${d.total_inr}</span></p>
-      <div class="row"><button class="btn pay" ${replay ? 'disabled' : ''}>Pay ₹${d.total_inr}</button>${wa}</div>
-      <p class="fine">Sandbox payment: no money moves.</p>`, 'quote');
+    lightRoute(pathBetween(d.from, d.to));
+    const wa = CONFIG.whatsapp ? `<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=Hi">Official ticket on WhatsApp</a>` : '';
+    const el = card(`<div class="kick"><span>तिकीट · Ticket order</span><span>${esc(d.order_id)}</span></div>
+      <h3>${d.passengers} × ${esc(d.from)} → ${esc(d.to)}</h3>
+      <p class="facts"><span>₹${d.fare_inr} each</span><span><b>₹${d.total_inr}</b></span></p>
+      <div class="row"><button class="btn pay"${replay ? ' disabled' : ''}>Pay ₹${d.total_inr} · हो</button>${wa}</div>
+      <p class="fine">Say “हो” or tap Pay. Sandbox payment: no money moves.</p>`, 'quote');
     el.querySelector('.pay')?.addEventListener('click', async e => {
       e.target.disabled = true;
       const f = new FormData(); f.append('session', SID);
       const r = await fetch(`/api/orders/${encodeURIComponent(d.order_id)}/pay`, { method: 'POST', body: f });
-      if (r.ok) { el.remove(); renderAction({ type: 'tickets', data: await r.json() }); }
-      else e.target.disabled = false;
+      if (r.ok) renderAction({ type: 'tickets', data: await r.json() }); else e.target.disabled = false;
     });
   } else if (a.type === 'tickets') {
-    document.querySelectorAll('.card.quote').forEach(q => q.remove());
-    card(`<h3>${d.tickets.length > 1 ? d.tickets.length + ' tickets' : 'Your ticket'} · paid ₹${d.total_inr ?? d.tickets.reduce((s, t) => s + t.fare_inr, 0)}</h3>
-      ${d.tickets.map(t => ticketHTML(t, qr[t.id])).join('')}`, 'tickets');
+    results.querySelectorAll('.card.quote').forEach(q => q.remove());
+    const n = d.tickets.length;
+    [...d.tickets].reverse().forEach((t, k) => {
+      const el = document.createElement('div');
+      el.innerHTML = ticketHTML(t, n - 1 - k, n, qr[t.id]);
+      const node = el.firstElementChild; node.style.animationDelay = `${0.35 * k}s`;
+      results.prepend(node);
+    });
   } else if (a.type === 'help') {
-    const el = card(`<h3>Guards at ${esc(d.station)} have your request</h3>
-      <p class="status" data-help="${esc(d.request_id)}">Waiting for a guard to accept…</p>`, 'help');
+    card(`<div class="kick"><span>मदत · Help</span><span>${esc(d.request_id)}</span></div>
+      <h3>Guards at ${esc(d.station)} have your request</h3>
+      <p class="status" data-help="${esc(d.request_id)}">Waiting for a guard to accept</p>`, 'help');
     if (!replay) watch();
   } else if (a.type === 'report') {
-    card(`<h3>Report ${esc(d.report_id)} filed at ${esc(d.station)}</h3>
-      <p class="status" data-report="${esc(d.report_id)}">Open: station staff see it now.</p>`, 'report');
+    card(`<div class="kick"><span>तक्रार · Report</span><span>${esc(d.report_id)}</span></div>
+      <h3>Filed at ${esc(d.station)}</h3>
+      <p class="status" data-report="${esc(d.report_id)}">Open: station staff see it now</p>`, 'report');
     if (!replay) watch();
   } else if (a.type === 'info') {
-    card(`<h3 lang="mr">${esc(d.name_mr || d.name)}</h3><p class="facts"><span>${esc(d.position)}</span><span>${d.open ? 'Open' : 'Not open yet'}</span></p>
-      <p>Entrances: ${esc(Array.isArray(d.entrances) ? d.entrances.join(', ') : d.entrances)}</p><p class="fine">${esc(d.hours)}</p>`, 'info');
+    card(`<div class="kick"><span>स्टेशन · Station</span><span>${d.open ? 'Open' : 'Not open yet'}</span></div>
+      <h3 lang="mr">${esc(d.name_mr || d.name)}</h3><p class="en">${esc(d.name)} · ${esc(d.position)}</p>
+      <p class="fine">Entrances: ${esc(Array.isArray(d.entrances) ? d.entrances.join(', ') : d.entrances)}. ${esc(d.hours)}</p>`, 'info');
   }
 }
 
+// ---------- speech ----------
+let speaking = null;
 async function say(text, lang = 'mr') {
   if (!text || $('#mute').checked) return;
   try {
     const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang }) });
-    if (r.ok) new Audio(URL.createObjectURL(await r.blob())).play().catch(() => {});
-  } catch { /* text stays on screen */ }
+    if (!r.ok) return;
+    speaking?.pause();
+    speaking = new Audio(URL.createObjectURL(await r.blob()));
+    speaking.play().catch(() => {});
+  } catch { /* the text stays on screen */ }
 }
 
+// ---------- one turn ----------
 async function send({ text, audio }) {
   if (busy) return;
-  busy = true; document.body.classList.add('thinking');
+  busy = true; document.body.classList.add('thinking'); speaking?.pause();
   const f = new FormData();
   f.append('session', SID); f.append('station', station);
   if (text) f.append('text', text);
   if (audio) f.append('audio', audio, 'voice.' + (audio.type.includes('mp4') ? 'mp4' : 'webm'));
   if (photo) f.append('photo', photo, 'photo.jpg');
-  const pending = bubble('rider', text || '🎙 …');
-  if (photo) pending.insertAdjacentHTML('beforeend', `<img class="thumb" alt="your photo" src="${URL.createObjectURL(photo)}">`);
+  const mine = bubble('rider', text || '🎙');
+  if (photo) mine.insertAdjacentHTML('beforeend', `<img class="thumb" alt="your photo" src="${URL.createObjectURL(photo)}">`);
   clearPhoto();
-  const work = bubble('agent working', 'Listening, choosing what to do…');
+  const work = bubble('agent working', 'Gemini is listening and choosing what to do');
   try {
     const r = await fetch('/api/talk', { method: 'POST', body: f });
     const j = await r.json();
     work.remove();
     if (!r.ok) throw new Error(j.error || r.status);
-    pending.querySelector('p').textContent = j.heard || text || '';
-    const tools = j.trace.map(t => `<span class="tool${t.ok ? '' : ' bad'}">${esc(t.tool)}</span>`).join('');
-    bubble('agent', j.reply, tools ? `<div class="tools">${tools}<span class="ms">${(j.ms / 1000).toFixed(1)} s</span></div>` : '');
+    mine.querySelector('p').textContent = j.heard || text || '';
+    mine.classList.toggle('short', (j.heard || '').length <= 3);
+    bubble('agent', j.reply, toolsHTML(j.trace, j.ms));
     j.actions.forEach(a => renderAction(a));
     say(j.reply, j.lang);
-  } catch (e) {
+  } catch {
     work.remove();
-    bubble('agent error', 'I could not reach Gemini just now. Try again, or show this screen to any metro staff.');
+    bubble('agent error', 'मला आत्ता Gemini पर्यंत पोहोचता आले नाही. पुन्हा प्रयत्न करा, किंवा ही स्क्रीन कोणत्याही मेट्रो कर्मचाऱ्याला दाखवा. (Could not reach Gemini just now. Try again, or show this screen to any metro staff.)');
   } finally { busy = false; document.body.classList.remove('thinking'); }
 }
 
-// ---- watching guard replies ----
+// ---------- guard replies come back ----------
 let watching = null;
 function watch() {
   if (watching) return;
@@ -121,76 +178,110 @@ function watch() {
     const j = await r.json();
     for (const h of j.help) {
       const el = document.querySelector(`[data-help="${h.id}"]`); if (!el) continue;
-      const text = h.status === 'done' ? 'Done. Have a good journey.' : h.status === 'accepted' ? 'A guard accepted and is coming to you.' : 'Waiting for a guard to accept…';
-      if (el.dataset.state !== h.status + (h.reply || '')) {
-        el.dataset.state = h.status + (h.reply || '');
-        el.textContent = text;
-        if (h.reply && el.dataset.spoken !== h.reply) { el.dataset.spoken = h.reply; bubble('agent guard', h.reply); say(h.reply); }
-      }
+      el.textContent = h.status === 'done' ? 'Done. Have a good journey.' : h.status === 'accepted' ? 'A guard accepted and is coming to you' : 'Waiting for a guard to accept';
+      el.classList.toggle('ok', h.status !== 'waiting');
+      if (h.reply && el.dataset.spoken !== h.reply) { el.dataset.spoken = h.reply; bubble('agent guard', h.reply); say(h.reply, h.language || 'mr'); }
     }
     for (const rp of j.reports) {
-      const el = document.querySelector(`[data-report="${rp.id}"]`);
-      if (el) el.textContent = rp.status === 'fixed' ? 'Fixed. Thank you.' : rp.status === 'acknowledged' ? 'Staff acknowledged it.' : 'Open: station staff see it now.';
+      const el = document.querySelector(`[data-report="${rp.id}"]`); if (!el) continue;
+      el.textContent = rp.status === 'fixed' ? 'Fixed. Thank you for reporting.' : rp.status === 'acknowledged' ? 'Staff acknowledged it' : 'Open: station staff see it now';
+      el.classList.toggle('ok', rp.status !== 'open');
     }
-    if (!j.help.some(h => h.status !== 'done') && !j.reports.some(r => r.status !== 'fixed')) { clearInterval(watching); watching = null; }
+    if (!j.help.some(h => h.status !== 'done') && !j.reports.some(x => x.status !== 'fixed')) { clearInterval(watching); watching = null; }
   }, 2500);
 }
 
-// ---- mic: hold to talk, or tap to start and tap to send ----
+// ---------- mic: hold to talk, or tap to start and tap to send ----------
 let rec = null, stream = null, t0 = 0, toggled = false;
-const mic = $('#mic');
+const mic = $('#mic'), micLabel = $('#mic-l').firstChild;
 async function startRec() {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { bubble('agent error', 'The microphone is blocked. Type instead, below.'); $('#text').focus(); return false; }
+  catch { bubble('agent error', 'The microphone is blocked. Type below instead.'); $('#text').focus(); return false; }
   const chunks = [];
   rec = new MediaRecorder(stream);
   rec.ondataavailable = e => chunks.push(e.data);
-  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); const b = new Blob(chunks, { type: rec.mimeType }); rec = null; mic.classList.remove('rec'); if (b.size > 1500) send({ audio: b }); };
-  rec.start(); mic.classList.add('rec'); return true;
+  rec.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const b = new Blob(chunks, { type: rec.mimeType }); rec = null; mic.classList.remove('rec'); micLabel.textContent = 'धरून ठेवा आणि बोला';
+    if (b.size > 1500) send({ audio: b });
+  };
+  rec.start(); mic.classList.add('rec'); speaking?.pause();
+  return true;
 }
-function stopRec() { if (rec && rec.state === 'recording') rec.stop(); toggled = false; }
+function stopRec() { if (rec?.state === 'recording') rec.stop(); toggled = false; }
 mic.addEventListener('pointerdown', async e => {
   e.preventDefault();
-  if (busy) return;
+  if (busy || live) return;
   if (rec) return stopRec();
   t0 = Date.now(); await startRec();
 });
-mic.addEventListener('pointerup', () => { if (!rec) return; if (Date.now() - t0 < 400) { toggled = true; return; } if (!toggled) stopRec(); });
+mic.addEventListener('pointerup', () => {
+  if (!rec) return;
+  if (Date.now() - t0 < 400) { toggled = true; micLabel.textContent = 'बोला, मग पुन्हा दाबा'; return; }
+  if (!toggled) stopRec();
+});
 mic.addEventListener('keydown', async e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rec ? stopRec() : await startRec(); } });
 
-// ---- photo ----
+// ---------- Live conversation (Gemini Live API, streaming both ways) ----------
+let live = false, liveHeard = null, liveSaid = null;
+function liveOff() { live = false; $('#live').setAttribute('aria-pressed', 'false'); document.body.classList.remove('live'); }
+$('#live').addEventListener('click', async () => {
+  if (live) { stopLive(); liveOff(); return; }
+  live = true; $('#live').setAttribute('aria-pressed', 'true'); document.body.classList.add('live');
+  liveHeard = liveSaid = null; clearReplay(); speaking?.pause();
+  try {
+    await startLive({
+      session: SID, station,
+      onHeard: t => { if (!liveHeard) { liveHeard = bubble('rider', t); liveSaid = null; } else liveHeard.querySelector('p').textContent = t; },
+      onSaid: t => { if (!liveSaid) liveSaid = bubble('agent', t); else liveSaid.querySelector('p').textContent = t; liveHeard = null; },
+      onAction: a => renderAction(a),
+      onState: s => { $('#live').dataset.state = s; if (String(s).startsWith('error')) liveOff(); },
+    });
+  } catch { liveOff(); bubble('agent error', 'Live conversation could not start. Hold the mic instead.'); }
+});
+
+// ---------- photo ----------
 function clearPhoto() { photo = null; $('#photo-chip').hidden = true; $('#photo').value = ''; }
 $('#photo').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const img = await createImageBitmap(f);
   const s = Math.min(1, 1024 / Math.max(img.width, img.height));
-  const c = Object.assign(document.createElement('canvas'), { width: img.width * s, height: img.height * s });
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * s), height: Math.round(img.height * s) });
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   photo = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
-  $('#photo-chip img').src = URL.createObjectURL(photo); $('#photo-chip').hidden = false;
+  $('#photo-chip img').src = URL.createObjectURL(photo); $('#photo-chip').hidden = false; $('#text').focus();
 });
 $('#photo-clear').addEventListener('click', clearPhoto);
 
-$('#form').addEventListener('submit', e => { e.preventDefault(); const t = $('#text').value.trim(); if (t || photo) { $('#text').value = ''; send({ text: t }); } });
-document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => send({ text: b.dataset.try })));
+$('#form').addEventListener('submit', e => { e.preventDefault(); const t = $('#text').value.trim(); if (t || photo) { $('#text').value = ''; clearReplay(); send({ text: t }); } });
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => { clearReplay(); send({ text: b.dataset.try }); }));
 
-// ---- start: stations, then the recorded example ----
+function clearReplay() {
+  if ($('#replay-note').hidden) return;
+  log.innerHTML = ''; results.innerHTML = ''; $('#replay-note').hidden = true; $('#clear').hidden = true; setStation(station);
+}
+$('#clear').addEventListener('click', clearReplay);
+
+// ---------- start: stations, then a recorded real run plays ----------
 async function start() {
   const j = await (await fetch('/api/stations')).json();
   STATIONS = j.stations; CONFIG = j;
+  if (!STATIONS.some(s => s.name === station)) station = STATIONS.at(-1).name;
   const sel = $('#station');
-  sel.innerHTML = STATIONS.map(s => `<option value="${esc(s.name)}"${s.name === station ? ' selected' : ''}>${esc(s.name_mr)} · ${esc(s.name)}</option>`).join('');
-  sel.addEventListener('change', () => { station = sel.value; localStorage.oneStopStation = station; redraw(); });
-  redraw();
+  sel.innerHTML = STATIONS.map(s => `<option value="${esc(s.name)}"${s.name === station ? ' selected' : ''}>${esc(mr(s))} · ${esc(s.name)}</option>`).join('');
+  sel.addEventListener('change', () => setStation(sel.value));
+  buildLine();
   try {
     const rp = await (await fetch('/static/replay.json')).json();
-    $('#replay-note').hidden = false; $('#replay-note').textContent = rp.note;
+    $('#replay-note').textContent = rp.note; $('#replay-note').hidden = false; $('#clear').hidden = false;
+    const fast = new URLSearchParams(location.search).get('t') === 'end';
+    const wait = ms => new Promise(r => setTimeout(r, fast ? 0 : ms));
     for (const turn of rp.turns) {
-      bubble('rider', turn.heard);
-      bubble('agent', turn.reply, `<div class="tools">${turn.trace.map(t => `<span class="tool">${esc(t.tool)}</span>`).join('')}</div>`);
-      turn.actions.forEach(a => renderAction(a, { replay: true, qr: rp.qr || {} }));
+      await wait(400); if ($('#replay-note').hidden) return; bubble('rider', turn.heard);
+      await wait(1300); if ($('#replay-note').hidden) return; bubble('agent', turn.reply, toolsHTML(turn.trace, turn.ms));
+      for (const a of turn.actions) { await wait(300); if ($('#replay-note').hidden) return; renderAction(a, { replay: true, qr: rp.qr || {} }); }
+      await wait(900);
     }
-  } catch { /* no recording yet */ }
+  } catch { /* no recording */ }
 }
-$('#clear').addEventListener('click', () => { log.innerHTML = ''; results.innerHTML = ''; route = []; redraw(); $('#replay-note').hidden = true; });
 start();

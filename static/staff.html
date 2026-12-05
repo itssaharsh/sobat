@@ -5,23 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobat · Station staff</title>
 <link rel="icon" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/staff.css">
 <script type="module" src="/static/staff.js"></script>
 </head>
 <body class="staff">
-<header class="top">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Sobat <small>Station staff</small></a>
-  <p id="offline" class="offline" hidden>Reconnecting…</p>
-  <dl class="counts">
-    <div><dt>Riders waiting</dt><dd id="count-help">0</dd></div>
-    <div><dt>Open reports</dt><dd id="count-rep">0</dd></div>
-    <div><dt>Tickets sold by voice</dt><dd id="count-tix">0</dd></div>
-    <div><dt>Revenue</dt><dd id="count-rev">₹0</dd></div>
-  </dl>
-</header>
-<main class="console">
-  <section class="console-map"><svg id="map" class="map" role="img" aria-label="Pink Line with open requests"></svg></section>
-  <section id="queue" class="queue" aria-live="polite"></section>
-</main>
+<div class="wrap">
+  <aside class="pillar" aria-label="Pink Line stations">
+    <h2>गुलाबी मार्ग · Pink Line</h2>
+    <ol id="line"></ol>
+  </aside>
+  <div class="stage">
+    <p id="offline" class="offline" role="status" hidden><i></i>Reconnecting… <span lang="mr">पुन्हा जोडत आहे…</span></p>
+    <header class="top">
+      <a class="brand" href="/"><span class="dot" aria-hidden="true"></span><span>Sobat · <span lang="mr">स्टेशन कर्मचारी</span> · Station staff</span></a>
+      <dl class="counts">
+        <div class="c-help"><dt>Riders waiting</dt><dd id="count-help">0</dd></div>
+        <div class="c-rep"><dt>Open reports</dt><dd id="count-rep">0</dd></div>
+        <div><dt>Tickets by voice</dt><dd id="count-tix">0</dd></div>
+        <div><dt>Revenue</dt><dd id="count-rev">₹0</dd></div>
+      </dl>
+    </header>
+    <main id="queue" class="queue" aria-live="polite"></main>
+  </div>
+</div>
 </body>
 </html>

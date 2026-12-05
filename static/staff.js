@@ -1,55 +1,80 @@
-import { drawLine } from './line.js';
-
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ago = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? `${s}s ago` : `${Math.round(s / 60)} min ago`; };
+const ago = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
+const isSos = h => (h.need || '').toUpperCase().startsWith('EMERGENCY');
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>';
 let STATIONS = [], board = { help: [], reports: [], tickets: {} }, sig = '';
+
+// board station strings look like "District Court (Pink Line)": match the longest station name inside
+function stIndex(name) {
+  const n = (name || '').toLowerCase(); let best = -1, len = 0;
+  STATIONS.forEach((s, i) => { const m = s.name.toLowerCase(); if ((n.includes(m) || m.includes(n)) && m.length > len && n) { best = i; len = m.length; } });
+  return best;
+}
+
+function drawPillar(p) {
+  const ol = $('#line');
+  ol.innerHTML = STATIONS.map((s, i) => {
+    const q = p[i];
+    return `<li class="st ${q ? 'on k-' + q.kind : ''}"><i></i><b lang="mr">${esc(s.name_mr)}</b><em title="${q ? q.count + ' open' : ''}">${q ? q.count : ''}</em></li>`;
+  }).join('') + '<span class="glow"></span>';
+  const lit = Object.keys(p).map(Number), g = ol.querySelector('.glow');
+  const calm = !lit.length; document.body.classList.toggle('calm', calm);
+  if (!calm) { const n = STATIONS.length - 1, a = Math.min(...lit), b = Math.max(...lit); g.style.top = (a / n * 100) + '%'; g.style.bottom = ((1 - b / n) * 100) + '%'; }
+}
 
 function pins() {
   const p = {};
-  for (const h of board.help.filter(h => h.status !== 'done')) {
-    const kind = (h.need || '').toUpperCase().startsWith('EMERGENCY') ? 'sos' : 'help';
-    p[h.station] = { kind: p[h.station]?.kind === 'sos' ? 'sos' : kind, count: (p[h.station]?.count || 0) + 1 };
-  }
-  for (const r of board.reports.filter(r => r.status !== 'fixed')) {
-    p[r.station] ||= { kind: 'report', count: 0 }; p[r.station].count++;
-  }
+  const add = (st, kind) => { const i = stIndex(st); if (i < 0) return; const q = p[i] ||= { kind, count: 0 }; q.count++; if (kind === 'sos') q.kind = 'sos'; else if (kind === 'help' && q.kind === 'report') q.kind = 'help'; };
+  for (const h of board.help.filter(h => h.status !== 'done')) add(h.station, isSos(h) ? 'sos' : 'help');
+  for (const r of board.reports.filter(r => r.status !== 'fixed')) add(r.station, 'report');
   return p;
 }
 
 function helpCard(h) {
-  const sos = (h.need || '').toUpperCase().startsWith('EMERGENCY');
-  return `<article class="card req ${sos ? 'sos' : ''} st-${h.status}" data-id="${esc(h.id)}">
-    <header><b lang="mr">${esc(h.station_mr || h.station)}</b><span>${esc(h.station)}</span><time>${ago(h.created)}</time></header>
-    <h3>${esc(h.need)}</h3>
-    <dl>${h.wearing ? `<dt>Wearing</dt><dd>${esc(h.wearing)}</dd>` : ''}${h.destination ? `<dt>Going to</dt><dd>${esc(h.destination)}</dd>` : ''}
-      <dt>Said</dt><dd class="heard">“${esc(h.heard)}” <small>${esc(h.language || '')}</small></dd></dl>
+  const sos = isSos(h), done = h.status === 'done';
+  return `<article class="card req ${sos ? 'sos' : ''} st-${esc(h.status)}" data-id="${esc(h.id)}">
+    <div class="kick"><span>${sos ? 'Emergency' : 'Help request'}<span class="pill ${h.status === 'waiting' ? '' : 'ok'}">${esc(h.status)}</span></span><time>${ago(h.created)}</time></div>
+    <h2 lang="mr">${esc(h.station_mr || h.station)}<small>${esc(h.station)}</small></h2>
+    <p class="need">${esc(h.need)}</p>
+    ${h.wearing || h.destination ? `<p class="meta">${h.wearing ? `<span><b>Wearing</b>${esc(h.wearing)}</span>` : ''}${h.destination ? `<span><b>Going to</b>${esc(h.destination)}</span>` : ''}</p>` : ''}
+    <p class="said">“${esc(h.heard)}”${h.language ? `<small>${esc(h.language)}</small>` : ''}</p>
     ${h.photo ? `<img class="ph" alt="rider's photo" src="${h.photo}">` : ''}
-    ${h.reply ? `<p class="sent">Sent to rider: “${esc(h.reply)}”</p>` : ''}
+    ${h.reply ? `<p class="sent"><b>Sent to rider (in their language)</b>“${esc(h.reply)}”</p>` : ''}
+    ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button>`}
     <div class="row">
       ${h.status === 'waiting' ? `<button class="btn" data-act="accepted">Accept</button>` : ''}
-      ${h.status !== 'done' ? `<button class="btn ghost" data-act="done">Done</button>` : '<span class="done">Done</span>'}
-      ${h.status !== 'done' ? `<button class="btn mic-reply" data-reply>Hold to reply in Marathi</button>` : ''}
+      ${done ? '<span class="done">Done</span>' : `<button class="btn ghost" data-act="done">Done</button>`}
     </div></article>`;
 }
 
 function reportCard(r) {
-  return `<article class="card rep sev-${esc(r.severity)} st-${r.status}" data-rid="${esc(r.id)}">
-    <header><b>${esc(r.station)}</b><span>${esc(r.category)} · ${esc(r.severity)}</span><time>${ago(r.created)}</time></header>
-    <h3>${esc(r.description)}</h3>
-    ${r.heard ? `<p class="heard">“${esc(r.heard)}”</p>` : ''}
+  const mr = STATIONS[stIndex(r.station)]?.name_mr;
+  return `<article class="card rep sev-${esc(r.severity)} st-${esc(r.status)}" data-rid="${esc(r.id)}">
+    <div class="kick"><span>Report · ${esc((r.category||'').replace(/_/g,' '))}<span class="pill">${esc(r.severity)}</span></span><time>${ago(r.created)}</time></div>
+    <h2 lang="mr">${esc(mr || r.station)}<small>${esc(r.station)}</small></h2>
+    <p class="need">${esc(r.description)}</p>
+    ${r.heard ? `<p class="said">“${esc(r.heard)}”</p>` : ''}
     ${r.photo ? `<img class="ph" alt="reported photo" src="${r.photo}">` : ''}
     <div class="row">${r.status === 'open' ? `<button class="btn" data-ract="acknowledged">Acknowledge</button>` : ''}
       ${r.status !== 'fixed' ? `<button class="btn ghost" data-ract="fixed">Fixed</button>` : '<span class="done">Fixed</span>'}</div></article>`;
 }
 
+// emergencies first, finished last, newest first within each
+const rank = x => (x.status === 'done' || x.status === 'fixed') ? 2 : x.need && isSos(x) ? 0 : 1;
+const EMPTY = `<section class="empty"><div class="halo"></div><p class="kicker">शांत · All calm</p>
+  <h2><em>No riders</em> waiting.</h2><p class="mr" lang="mr">सध्या कोणीही मदतीची वाट पाहत नाही.</p>
+  <p>No riders waiting. Requests from the Sobat voice agent appear here with the rider's own words.</p></section>`;
+
 function render() {
-  drawLine($('#map'), STATIONS, { pins: pins() });
+  drawPillar(pins());
   const open = board.help.filter(h => h.status !== 'done').length, rep = board.reports.filter(r => r.status !== 'fixed').length;
   $('#count-help').textContent = open; $('#count-rep').textContent = rep;
+  $('.c-help').classList.toggle('on', open > 0); $('.c-rep').classList.toggle('on', rep > 0);
   $('#count-tix').textContent = board.tickets.count || 0; $('#count-rev').textContent = '₹' + (board.tickets.revenue_inr || 0);
-  $('#queue').innerHTML = board.help.map(helpCard).join('') + board.reports.map(reportCard).join('') ||
-    `<p class="empty">No riders waiting. Requests from the Sobat voice agent appear here with the rider's own words.</p>`;
+  const items = [...board.help.map(h => ({ x: h, c: helpCard(h) })), ...board.reports.map(r => ({ x: r, c: reportCard(r) }))]
+    .sort((a, b) => rank(a.x) - rank(b.x) || b.x.created - a.x.created);
+  $('#queue').innerHTML = items.map(i => i.c).join('') || EMPTY;
 }
 
 async function poll() {
@@ -76,8 +101,8 @@ document.addEventListener('pointerdown', async e => {
   e.preventDefault();
   const id = b.closest('.card').dataset.id;
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { const t = prompt('Type the reply'); if (t) reply(id, { text: t }); return; }
-  const chunks = []; recording = true; b.classList.add('rec'); b.textContent = 'Listening… release to send';
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { const t = prompt('Type the reply (Marathi)'); if (t) reply(id, { text: t }); return; }
+  const chunks = []; recording = true; b.classList.add('rec'); b.querySelector('.t').innerHTML = 'ऐकत आहे… सोडल्यावर पाठवा<small>Listening… release to send</small>';
   rec = new MediaRecorder(stream);
   rec.ondataavailable = ev => chunks.push(ev.data);
   rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); recording = false; reply(id, { audio: new Blob(chunks, { type: rec.mimeType }) }); };

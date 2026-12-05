@@ -2,16 +2,16 @@ import base64
 import hashlib
 import io
 import time
+from pathlib import Path
 
 import segno
-from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, metro
+from . import agent, live, metro
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -19,6 +19,7 @@ MAX_AUDIO = 4 * 1024 * 1024
 MAX_PHOTO = 3 * 1024 * 1024
 
 app = FastAPI(title="Sobat")
+app.include_router(live.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
