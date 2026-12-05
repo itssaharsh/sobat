@@ -88,7 +88,7 @@ function card(html, cls = '') {
 
 function ticketHTML(t, i, n, qrSrc) {
   return `<article class="card ticket">
-    <div class="kick"><span>Pink Line · तिकीट ${deva(i + 1)}/${deva(n)}</span><span>QR</span></div>
+    <div class="kick"><span class="bi"><b lang="mr">तिकीट ${deva(i + 1)}/${deva(n)}</b><small>Pink Line ticket</small></span><span>QR</span></div>
     <div class="tk-route" lang="mr">${esc(t.from_mr || t.from)} → ${esc(t.to_mr || t.to)}<span>${esc(t.from)} → ${esc(t.to)}</span></div>
     <div class="tk-row"><img alt="QR ticket ${esc(t.id)}" src="${qrSrc || `/api/tickets/${encodeURIComponent(t.id)}/qr.svg`}">
       <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div><div class="tk-id">Sandbox: not valid for travel</div></div></div>${t.qr ? `<a class="tk-gate" target="_blank" rel="noopener" href="/gate?station=${encodeURIComponent(t.from)}&code=${encodeURIComponent(t.qr)}">गेटवर स्कॅन करा · Scan at the gate ↗</a>` : ''}</article>`;
@@ -112,13 +112,13 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
   const d = a.data;
   if (a.type === 'trip') {
     lightRoute(d.path);
-    card(`<div class="kick"><span>मार्ग · Trip</span><span>${esc(d.direction)}</span></div>
+    card(`<div class="kick"><span class="bi"><b lang="mr">मार्ग</b><small>Trip</small></span><span>${esc(d.direction)}</span></div>
       <h3 lang="mr">${esc(d.from_mr || d.from)} → ${esc(d.to_mr || d.to)}</h3><p class="en">${esc(d.from)} → ${esc(d.to)}</p>
       <p class="facts"><span><b>${d.stops}</b> stops</span><span><b>₹${d.fare_inr}</b> fare</span><span><b>~${d.minutes}</b> min</span></p>`, 'trip');
   } else if (a.type === 'quote') {
     lightRoute(pathBetween(d.from, d.to));
     const wa = CONFIG.whatsapp ? `<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=Hi">Official ticket on WhatsApp</a>` : '';
-    const el = card(`<div class="kick"><span>तिकीट · Ticket order</span><span>${esc(d.order_id)}</span></div>
+    const el = card(`<div class="kick"><span class="bi"><b lang="mr">तिकीट</b><small>Ticket order</small></span><span>${esc(d.order_id)}</span></div>
       <h3>${d.passengers} × ${esc(d.from)} → ${esc(d.to)}</h3>
       <p class="facts"><span>₹${d.fare_inr} each</span><span><b>₹${d.total_inr}</b></span></p>
       <div class="row"><button class="btn pay"${replay ? ' disabled' : ''}>Pay ₹${d.total_inr} · हो</button>${wa}</div>
@@ -143,19 +143,19 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
       results.prepend(node);
     });
   } else if (a.type === 'help') {
-    card(`<div class="kick"><span>मदत · Help</span><span>${esc(d.request_id)}</span></div>
+    card(`<div class="kick"><span class="bi"><b lang="mr">मदत</b><small>Help</small></span><span>${esc(d.request_id)}</span></div>
       <h3>Guards at ${esc(d.station)} have your request</h3>
       ${d.need ? `<p class="sent-as"><span>Their screen shows</span>${[d.need, d.wearing && 'wearing ' + d.wearing, d.destination && 'going to ' + d.destination].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
       <p class="status" data-help="${esc(d.request_id)}">Waiting for a guard to accept</p>`, 'help');
     if (!replay) watch();
   } else if (a.type === 'report') {
-    card(`<div class="kick"><span>तक्रार · Report</span><span>${esc(d.report_id)}</span></div>
+    card(`<div class="kick"><span class="bi"><b lang="mr">तक्रार</b><small>Report</small></span><span>${esc(d.report_id)}</span></div>
       <h3>Filed at ${esc(d.station)}</h3>
       <p class="status" data-report="${esc(d.report_id)}">Open: station staff see it now</p>
       <div class="row"><button class="btn" data-authority="${esc(d.report_id)}">Send to Maha-Metro</button></div>`, 'report');
     if (!replay) watch();
   } else if (a.type === 'info') {
-    card(`<div class="kick"><span>स्टेशन · Station</span><span>${d.open ? 'Open' : 'Not open yet'}</span></div>
+    card(`<div class="kick"><span class="bi"><b lang="mr">स्टेशन</b><small>Station</small></span><span>${d.open ? 'Open' : 'Not open yet'}</span></div>
       <h3 lang="mr">${esc(d.name_mr || d.name)}</h3><p class="en">${esc(d.name)} · ${esc(d.position)}</p>
       <p class="fine">Entrances: ${esc(Array.isArray(d.entrances) ? d.entrances.join(', ') : d.entrances)}. ${esc(d.hours)}</p>`, 'info');
   }

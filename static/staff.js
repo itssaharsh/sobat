@@ -43,7 +43,8 @@ function helpActions(h) {
   const accept = step === 'accept' ? '<button class="btn big" data-act="accepted">1 · Accept<small lang="mr">स्वीकारा</small></button>' : '';
   const mic = `<button class="mic-reply ${step === 'reply' ? '' : 'sub'}" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">${step === 'reply' ? '2 · ' : ''}धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`;
   const done = `<button class="btn ${step === 'done' ? 'big' : 'ghost sm'}" data-act="done">${step === 'done' ? '3 · Done<small lang="mr">पूर्ण</small>' : 'Done'}</button>`;
-  return step === 'accept' ? accept + mic + done : step === 'reply' ? mic + done : done + mic;
+  const [first, ...rest] = step === 'accept' ? [accept, mic, done] : step === 'reply' ? [mic, done] : [done, mic];
+  return first + `<details class="more"><summary>More <span lang="mr">अधिक</span></summary>${rest.join('')}</details>`;
 }
 
 function helpCard(h) {
@@ -60,7 +61,13 @@ function helpCard(h) {
   </article>`;
 }
 
-const reportCard = r => repCard(r, STATIONS[stIndex(r.station)]?.name_mr);
+// report actions come from reports-staff.js: keep the first as the big button and fold the rest under "More"
+const reportCard = r => repCard(r, STATIONS[stIndex(r.station)]?.name_mr).replace(/<div class="row">([\s\S]*)<\/div><\/article>$/, (m, inner) => {
+  const btns = inner.match(/<button[\s\S]*?<\/button>|<span class="done">[\s\S]*?<\/span>/g) || [];
+  if (btns.length <= 2) return m;
+  const [a, ...rest] = btns;
+  return `<div class="row">${a.replace(/class="btn( ghost)?"/, 'class="btn big"')}<details class="more"><summary>More <span lang="mr">अधिक</span></summary><div class="row">${rest.join('')}</div></details></div></article>`;
+});
 
 // emergencies and critical reports first, finished last; reports by severity then oldest, help newest first
 const rank = x => (x.status === 'done' || closed(x)) ? 2 : x.need && isSos(x) || x.severity === 'critical' ? 0 : 1;
