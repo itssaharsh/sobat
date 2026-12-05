@@ -250,6 +250,20 @@ def health():
     return {"ok": True, "models": agent.MODELS}
 
 
+@app.get("/api/health/integrations")
+def integrations():
+    """Which outside services are switched on. Names only: never a key value."""
+    on = lambda *ks: all(os.environ.get(k) for k in ks)
+    rzp = os.environ.get("RAZORPAY_KEY_ID", "")
+    return {"whatsapp_twilio": on("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM"),
+            "whatsapp_meta": on("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"),
+            "voice_call": on("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_VOICE_FROM", "AUTHORITY_CALL_TO"),
+            "email": on("SMTP_USER", "SMTP_PASSWORD", "AUTHORITY_EMAIL_TO"),
+            "payments": os.environ.get("PAYMENTS", "sandbox") + (" (test)" if rzp.startswith("rzp_test_") else " (live)" if rzp else ""),
+            "ticketing": os.environ.get("TICKETING", "sandbox") + (f" ({os.environ.get('ONDC_MODE', 'mock')})" if os.environ.get("TICKETING") == "ondc" else ""),
+            "public_base_url": bool(os.environ.get("PUBLIC_BASE_URL"))}
+
+
 @app.get("/api/health/gemini")
 def health_gemini():
     try:
