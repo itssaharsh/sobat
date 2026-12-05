@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, announce, live, metro
+from . import agent, announce, live, metro, tickets
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -22,6 +22,7 @@ MAX_PHOTO = 3 * 1024 * 1024
 app = FastAPI(title="Sobat")
 app.include_router(live.router)
 app.include_router(announce.router)
+app.include_router(tickets.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -33,6 +34,11 @@ def rider():
 @app.get("/staff")
 def staff():
     return FileResponse(STATIC / "staff.html")
+
+
+@app.get("/gate")
+def gate():
+    return FileResponse(STATIC / "gate.html")
 
 
 @app.get("/both")
@@ -122,7 +128,7 @@ def board():
     paid = [o for o in metro.ORDERS.values() if o["status"] == "paid"]
     hide = lambda d: {k: v for k, v in d.items() if k != "session"}  # the board never needs rider session ids
     return {"help": [hide(h) for h in help_[:50]], "reports": [hide(r) for r in reps[:50]],
-            "tickets": {"count": sum(o["passengers"] for o in paid), "revenue_inr": sum(o["total_inr"] for o in paid),
+            "tickets": {"count": sum(o["passengers"] for o in paid), "revenue_inr": sum(o["total_inr"] for o in paid), **tickets.COUNTS,
                         "recent": [{"id": o["id"], "from": o["trip"]["from"], "to": o["trip"]["to"],
                                     "passengers": o["passengers"], "total_inr": o["total_inr"], "paid": o["paid"]}
                                    for o in sorted(paid, key=lambda o: -o["paid"])[:10]]},

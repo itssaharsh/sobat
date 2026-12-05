@@ -1,0 +1,27 @@
+/* Sobat gate scanner and ticket wallet: signage look, flat, 2px ink borders. */
+:root{--paper:#ECEAE4;--plate:#FFFFFF;--ink:#111417;--pink:#D4137A;--pink-dk:#A30D5C;--sign:#15181C;--ok:#1d7a4c;--sos:#c4221f;
+ --font-display:'Tiro Devanagari Marathi',serif;--font-body:'Mukta',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 20px;background:var(--sign);color:#fff}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font:700 16px var(--font-body);margin-right:auto}
+.brand .dot{width:18px;height:18px;border-radius:50%;background:var(--pink)}
+.top label{font:600 15px var(--font-body);display:flex;gap:8px;align-items:center}
+select,input{font:600 16px var(--font-body);padding:8px 10px;border:2px solid var(--ink);border-radius:0;background:var(--plate);color:var(--ink)}
+.dir{display:flex}
+.dir button{font:700 16px var(--font-body);padding:8px 16px;border:2px solid #fff;border-radius:0;background:var(--sign);color:#fff}
+.dir button[aria-pressed=true]{background:var(--pink)}
+.dir span,.plate b,.top span[lang=mr]{font-family:var(--font-display);font-weight:400}
+main{max-width:900px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.cam{position:relative;border:2px solid var(--ink);background:var(--sign);min-height:200px;display:grid;place-items:center}
+video{width:100%;max-height:46vh;display:none;object-fit:cover}
+.cam.on video{display:block}.cam.on .note,.cam.on button{display:none}
+.note{color:#fff;padding:14px}
+.cam button,#paste button{font:700 16px var(--font-body);padding:10px 16px;border:2px solid var(--ink);border-radius:0;background:var(--pink);color:#fff;margin-bottom:14px}
+#paste{display:flex;gap:8px}#paste input{flex:1}#paste button{margin:0}
+.plate{border:2px solid var(--ink);min-height:38vh;display:grid;place-content:center;text-align:center;padding:20px;gap:10px;background:var(--plate)}
+.plate b{font-size:clamp(48px,11vw,110px);line-height:1.05;font-weight:400}
+.plate span{font:800 clamp(24px,5vw,44px) var(--font-body)}
+.plate small{font:600 18px var(--font-body)}
+.plate.ok{background:var(--ok);color:#fff}.plate.bad{background:var(--sos);color:#fff}
+
