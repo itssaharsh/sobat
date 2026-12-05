@@ -28,7 +28,7 @@
   <main>
     <header class="bar">
       <a class="brand" href="/"><span class="dot" aria-hidden="true"></span><span>Sobat · सोबत</span></a>
-      <div class="where"><span>You are at</span><select id="station" aria-label="Your station"></select><button id="locate" class="locate" type="button" aria-label="Pick the station nearest to me" title="Nearest station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+      <div class="where"><label for="station"><span lang="mr">मी येथे आहे</span> · I'm at</label><select id="station" aria-label="Your station"></select><button id="locate" class="locate" type="button" aria-label="Pick the station nearest to me" title="Nearest station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
       <a class="staff-link" href="/both" target="_blank" rel="noopener">Guard&rsquo;s view&nbsp;↗</a>
     </header>
 
@@ -36,6 +36,12 @@
       <div class="kicker"><span>मराठी · हिंदी · English</span><span>बोला किंवा लिहा</span></div>
       <h1>Sobat: <em>एकदा बोला,</em> काम होईल.</h1>
       <p class="sub">मदत, तिकीट, मार्ग, तक्रार. एकाच ठिकाणी.<i>Speak Marathi, Hindi or English. Sobat calls a guard to you and the guard answers in your language. It also buys the ticket, plans the trip and files the complaint.</i></p>
+      <div class="tasks" role="group" aria-label="What do you need? कशाची गरज आहे?">
+        <button class="task help" data-try="मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें औंध जाना है"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 8v6M7 11h10M12 14l-3 7M12 14l3 7"/></svg><b lang="mr">मदत हवी</b><span>Get help</span></button>
+        <button class="task" data-try="मला बालेवाडी हाय स्ट्रीटला दोन तिकीट पाहिजेत"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><b lang="mr">तिकीट</b><span>Ticket</span></button>
+        <button class="task" data-try="The lift at Shivajinagar Gate 1 is not working and there is water on the floor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><b lang="mr">तक्रार</b><span>Report a problem</span></button>
+        <button class="task" data-try="वाकड चौकला किती वेळ लागेल?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/></svg><b lang="mr">मार्ग</b><span>Route</span></button>
+      </div>
 
       <div class="convo">
         <div class="convo-head"><p id="replay-note" class="note" hidden></p><button id="clear" class="link" hidden>Clear</button></div>
@@ -48,6 +54,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
           </button>
           <div class="mic-l" id="mic-l">धरून ठेवा आणि बोला<span>Hold to talk</span></div>
+        </div>
+        <div class="tray">
           <form id="form" class="type">
             <span id="photo-chip" class="pchip" hidden><img alt="photo to send"><button type="button" id="photo-clear" aria-label="Remove photo">×</button></span>
             <input id="text" autocomplete="off" placeholder="लिहा… or type" aria-label="Type your request">
@@ -59,12 +67,6 @@
             <span class="sr">Add a photo</span>
           </label>
           <button id="live" class="live-btn" aria-pressed="false" title="Talk freely: Gemini Live streams both ways"><span aria-hidden="true"></span>Live<small>थेट संवाद</small></button>
-        </div>
-        <div class="chips"><span>Try these</span>
-          <button class="chip" data-try="मेरी दादी व्हीलचेयर पर हैं, नीली साड़ी, उन्हें औंध जाना है" lang="hi">मेरी दादी व्हीलचेयर पर हैं…</button>
-          <button class="chip" data-try="मला बालेवाडी हाय स्ट्रीटला दोन तिकीट पाहिजेत" lang="mr">मला बालेवाडी हाय स्ट्रीटला दोन तिकीट पाहिजेत</button>
-          <button class="chip" data-try="The lift at Shivajinagar Gate 1 is not working and there is water on the floor">The lift at Shivajinagar Gate 1 is not working</button>
-          <button class="chip" data-try="वाकड चौकला किती वेळ लागेल?" lang="mr">वाकड चौकला किती वेळ लागेल?</button>
           <label class="mute"><input id="mute" type="checkbox"> आवाज बंद · Mute</label>
         </div>
       </div>
@@ -72,8 +74,9 @@
   </main>
 
   <aside>
-    <div class="tk-label">तुमच्यासाठी केलेले · Done for you</div>
+    <div class="tk-label">तुमचे निकाल · Your results</div>
     <div id="results" class="stack"></div>
+    <p class="hint">तुमचे तिकीट, मार्ग आणि मदतीची स्थिती येथे दिसेल.<span>Your ticket, route and help status appear here.</span></p>
     <p class="real">Real: Gemini on Vertex AI hears, decides and acts; stations from OpenStreetMap; tickets are signed QR codes. Sandbox: payment, since no Pink Line ticketing API is public.</p>
   </aside>
 </div>

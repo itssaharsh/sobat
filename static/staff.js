@@ -36,8 +36,18 @@ function pins() {
   return p;
 }
 
+// Accept -> Reply -> Done: the next step is the one big button, the rest stay small
+function helpActions(h) {
+  if (h.status === 'done') return '<span class="done">Done</span>';
+  const step = h.status === 'waiting' ? 'accept' : h.reply ? 'done' : 'reply';
+  const accept = step === 'accept' ? '<button class="btn big" data-act="accepted">1 · Accept<small lang="mr">स्वीकारा</small></button>' : '';
+  const mic = `<button class="mic-reply ${step === 'reply' ? '' : 'sub'}" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">${step === 'reply' ? '2 · ' : ''}धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`;
+  const done = `<button class="btn ${step === 'done' ? 'big' : 'ghost sm'}" data-act="done">${step === 'done' ? '3 · Done<small lang="mr">पूर्ण</small>' : 'Done'}</button>`;
+  return step === 'accept' ? accept + mic + done : step === 'reply' ? mic + done : done + mic;
+}
+
 function helpCard(h) {
-  const sos = isSos(h), done = h.status === 'done';
+  const sos = isSos(h), actions = helpActions(h);
   return `<article class="card req ${sos ? 'sos' : ''} st-${esc(h.status)}" data-id="${esc(h.id)}">
     <div class="kick"><span>${sos ? 'Emergency' : 'Help request'}<span class="pill ${h.status === 'waiting' ? '' : 'ok'}">${esc(h.status)}</span></span><time>${ago(h.created)}</time></div>
     <h2 lang="mr">${esc(h.station_mr || h.station)}<small>${esc(h.station)}</small></h2>
@@ -46,11 +56,8 @@ function helpCard(h) {
     <p class="said">“${esc(h.heard)}”${h.language ? `<small>${esc(h.language)}</small>` : ''}</p>
     ${h.photo ? `<img class="ph" alt="rider's photo" src="${esc(h.photo)}">` : ''}
     ${h.reply ? `<p class="sent"><b>Sent to rider (in their language)</b>“${esc(h.reply)}”</p>` : ''}
-    ${done ? '' : `<button class="mic-reply" data-reply aria-label="Hold to reply in Marathi"><span class="ic">${MIC}</span><span class="t">धरून मराठीत उत्तर द्या<small>Hold to reply in Marathi</small></span></button><button class="typed" data-type-reply>किंवा लिहा · or type a reply</button>`}
-    <div class="row">
-      ${h.status === 'waiting' ? `<button class="btn" data-act="accepted">Accept</button>` : ''}
-      ${done ? '<span class="done">Done</span>' : `<button class="btn ghost" data-act="done">Done</button>`}
-    </div></article>`;
+    ${actions}
+  </article>`;
 }
 
 const reportCard = r => repCard(r, STATIONS[stIndex(r.station)]?.name_mr);
@@ -59,7 +66,7 @@ const reportCard = r => repCard(r, STATIONS[stIndex(r.station)]?.name_mr);
 const rank = x => (x.status === 'done' || closed(x)) ? 2 : x.need && isSos(x) || x.severity === 'critical' ? 0 : 1;
 const EMPTY = `<section class="empty"><div class="halo"></div><p class="kicker">शांत · All calm</p>
   <h2><em>No riders</em> waiting.</h2><p class="mr" lang="mr">सध्या कोणीही मदतीची वाट पाहत नाही.</p>
-  <p>No riders waiting. Requests from the Sobat voice agent appear here with the rider's own words.</p></section>`;
+  <p>Requests from the Sobat voice agent appear here with the rider's own words.</p></section>`;
 
 function render() {
   drawPillar(pins());
