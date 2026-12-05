@@ -193,7 +193,7 @@ function watch() {
     const j = await r.json();
     for (const h of j.help) {
       const el = document.querySelector(`[data-help="${h.id}"]`); if (!el) continue;
-      el.textContent = h.status === 'done' ? 'Done. Have a good journey.' : h.status === 'accepted' ? 'A guard accepted and is coming to you' : 'Waiting for a guard to accept';
+      el.textContent = h.status === 'done' ? 'Done. Have a good journey.' : h.status === 'accepted' ? 'A guard accepted your request' : 'Waiting for a guard to accept';
       el.classList.toggle('ok', h.status !== 'waiting');
       if (h.reply && el.dataset.spoken !== h.reply) { el.dataset.spoken = h.reply; guardBubble(h); say(h.reply, h.language || 'mr'); }
     }
@@ -297,7 +297,7 @@ async function start() {
       if (turn.guard) {  // a guard answered from the staff screen
         await wait(1200); if ($('#replay-note').hidden) return;
         const el = document.querySelector(`[data-help="${turn.guard.id}"]`);
-        if (el) { el.textContent = 'A guard accepted and is coming to you'; el.classList.add('ok'); }
+        if (el) { el.textContent = 'A guard accepted your request'; el.classList.add('ok'); }
         guardBubble(turn.guard); await wait(1400); continue;
       }
       await wait(400); if ($('#replay-note').hidden) return; bubble('rider', turn.heard);
