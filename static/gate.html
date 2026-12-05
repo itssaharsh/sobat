@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobat · Station gate</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/gate.css">
+<script type="module" src="/static/gate.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/staff"><span class="dot" aria-hidden="true"></span><span>Sobat · <span lang="mr">गेट</span> · Station gate</span></a>
+  <label>Station <select id="station"></select></label>
+  <div class="dir" role="group" aria-label="Direction">
+    <button type="button" data-dir="in" aria-pressed="true"><span lang="mr">प्रवेश</span> Entry</button>
+    <button type="button" data-dir="out" aria-pressed="false"><span lang="mr">निर्गमन</span> Exit</button>
+  </div>
+</header>
+<main>
+  <section class="cam"><video id="video" playsinline muted></video><p id="cam-note" class="note">Camera off</p><button id="cam-btn" type="button">Start camera · <span lang="mr">कॅमेरा सुरू करा</span></button></section>
+  <form id="paste"><input id="code" autocomplete="off" placeholder="Paste ticket code · तिकीट कोड येथे टाका" aria-label="Ticket code"><button type="submit">Check</button></form>
+  <section id="plate" class="plate idle" role="status" aria-live="assertive"><b lang="mr">स्कॅन करा</b><span>Ready to scan</span></section>
+</main>
+</body>
+</html>
