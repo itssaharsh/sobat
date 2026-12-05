@@ -11,19 +11,19 @@
 :root { --cream: #F4ECDC; --cream-hi: #FBF6EA; --cream-lo: #E6DAC2; --ink: #1B2230; --blue: #1D4C9C; --pink: #D4137A; --basalt: #27302E; }
 * { box-sizing: border-box; margin: 0; }
 body { font-family: 'Mukta', system-ui, sans-serif; color: var(--ink); height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden;
-  background: radial-gradient(1200px 700px at 30% 0%, var(--cream-hi), var(--cream) 60%, var(--cream-lo)); }
+  background: #ECEAE4; }
 header { display: flex; align-items: baseline; gap: 28px; padding: 14px 28px 10px; flex-wrap: wrap; }
-h1 { font: 400 30px/1.1 'Tiro Devanagari Marathi', serif; color: var(--blue); white-space: nowrap; }
+h1 { font: 400 30px/1.1 'Tiro Devanagari Marathi', serif; color: #111417; white-space: nowrap; }
 h1 em { color: var(--pink); font-style: normal; }
 ol { display: flex; gap: 22px; padding: 0; list-style: none; counter-reset: s; font-size: 15px; color: #4a4a44; flex-wrap: wrap; }
 ol li { counter-increment: s; display: flex; gap: 8px; align-items: baseline; }
-ol li:before { content: counter(s); font: 800 12px 'Mukta'; color: #fff; background: var(--pink); border-radius: 50%; width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; }
+ol li:before { content: counter(s); font: 800 12px 'Mukta'; color: #fff; background: var(--pink); width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; }
 main { display: grid; grid-template-columns: 410px 1fr; gap: 22px; padding: 4px 22px 22px; min-height: 0; }
 .side { display: flex; flex-direction: column; min-height: 0; }
-.side b { font: 700 12px 'Mukta'; letter-spacing: .14em; text-transform: uppercase; color: #6b6a62; margin: 0 0 6px 6px; }
-.phone { width: 410px; flex: 1; min-height: 0; border-radius: 40px; padding: 10px; background: #111; box-shadow: 0 30px 60px -20px rgba(27,34,48,.55); }
+.side b { font: 700 12px 'Mukta'; color: #111417; margin: 0 0 6px 6px; }
+.phone { width: 410px; flex: 1; min-height: 0; border-radius: 34px; padding: 10px; background: #111; }
 .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 30px; background: var(--cream); }
-.desk { flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(27,34,48,.5), 0 0 0 1px rgba(0,0,0,.08); }
+.desk { flex: 1; min-height: 0; overflow: hidden; border: 2px solid #111417; }
 .desk iframe { width: 100%; height: 100%; border: 0; }
 @media (max-width: 900px) { body { height: auto; overflow: auto; } main { grid-template-columns: 1fr; } .phone { width: 100%; height: 760px; flex: none; } .desk { height: 760px; flex: none; } }
 </style>
