@@ -94,6 +94,20 @@ function ticketHTML(t, i, n, qrSrc) {
       <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div><div class="tk-id">Sandbox: not valid for travel</div></div></div>${t.qr ? `<a class="tk-gate" target="_blank" rel="noopener" href="/gate?station=${encodeURIComponent(t.from)}&code=${encodeURIComponent(t.qr)}">गेटवर स्कॅन करा · Scan at the gate ↗</a>` : ''}</article>`;
 }
 
+// PAYMENTS=razorpay: the Pay button becomes the Razorpay UPI link, and tickets appear once the server has verified payment
+async function razorpay(el, d) {
+  const info = async () => (await fetch(`/api/whatsapp/order/${encodeURIComponent(d.order_id)}`)).json();
+  let j; try { j = await info(); } catch { return; }
+  if (j.mode !== 'razorpay' || !j.pay_url) return;
+  el.querySelector('.pay')?.replaceWith(Object.assign(document.createElement('a'), { className: 'btn', href: j.pay_url, target: '_blank', rel: 'noopener', textContent: `Pay ₹${d.total_inr} via UPI` }));
+  const fine = el.querySelector('.fine'); if (fine) fine.textContent = `${j.banner}. Pay in the new tab; your tickets appear here.`;
+  for (let i = 0; i < 200 && el.isConnected; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try { j = await info(); } catch { continue; }
+    if (j.status === 'paid' && j.issued?.length) { renderAction({ type: 'tickets', data: { tickets: j.issued } }); return; }
+  }
+}
+
 function renderAction(a, { replay = false, qr = {} } = {}) {
   const d = a.data;
   if (a.type === 'trip') {
@@ -118,6 +132,7 @@ function renderAction(a, { replay = false, qr = {} } = {}) {
         renderAction({ type: 'tickets', data: await r.json() });
       } catch { e.target.disabled = false; bubble('agent error', 'Payment did not go through. Tap Pay again. (पैसे भरता आले नाही, पुन्हा दाबा.)'); }
     });
+    if (!replay) razorpay(el, d);
   } else if (a.type === 'tickets') {
     document.querySelectorAll('.card.quote').forEach(q => q.remove());  // on phones the quote sits in the chat, not in #results
     const n = d.tickets.length;

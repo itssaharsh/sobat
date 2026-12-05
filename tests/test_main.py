@@ -52,3 +52,11 @@ def test_second_guard_cannot_claim_a_taken_request():
     assert c.post(f"/api/help/{rid}", json={"status": "accepted", "guard": "Sunil"}).status_code == 200
     assert metro.HELP[rid]["guard"] == "Sunil"
     assert c.get("/guard").status_code == 200
+
+
+def test_integrations_report_names_not_values(monkeypatch):
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "ACsecretvalue"); monkeypatch.setenv("TWILIO_AUTH_TOKEN", "tok"); monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "whatsapp:+1")
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_test_abc"); monkeypatch.setenv("PAYMENTS", "razorpay")
+    j = c.get("/api/health/integrations").json()
+    assert j["whatsapp_twilio"] is True and j["payments"] == "razorpay (test)" and j["email"] is False
+    assert "ACsecretvalue" not in str(j) and "rzp_test_abc" not in str(j)
