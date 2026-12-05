@@ -10,6 +10,8 @@ const mine = x => !ONLY || stIndex(x.station) === stIndex(ONLY);
 // board station strings look like "District Court (Pink Line)": match the longest station name inside
 function stIndex(name) {
   const n = (name || '').toLowerCase(); let best = -1, len = 0;
+  const exact = STATIONS.findIndex(s => s.name.toLowerCase() === n);  // "Maan" is not "Maan MIDC Circle - Phase 2"
+  if (exact >= 0) return exact;
   STATIONS.forEach((s, i) => { const m = s.name.toLowerCase(); if ((n.includes(m) || m.includes(n)) && m.length > len && n) { best = i; len = m.length; } });
   return best;
 }
