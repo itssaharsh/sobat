@@ -21,7 +21,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
-from . import agent, metro
+from . import agent, metro, payments
 
 log = logging.getLogger("sobat.whatsapp")
 router = APIRouter()
@@ -74,7 +74,8 @@ def run_turn(session, base, text=None, audio=None, audio_mime=None, photo=None, 
     body = r["reply"] or "..."
     for a in r["actions"]:
         if a["type"] == "quote":
-            body += f"\n\nPay Rs {a['data']['total_inr']} (sandbox): {base}/pay/{a['data']['order_id']}"
+            o = metro.ORDERS[a["data"]["order_id"]]
+            body += f"\n\nPay Rs {o['total_inr']} ({payments.banner()}): {payments.pay_url(o, base)}"
     msgs = [(body, None)]
     for a in r["actions"]:
         if a["type"] == "tickets":
@@ -259,14 +260,16 @@ def pay_page(order_id: str):
 
 
 @router.get("/api/whatsapp/order/{order_id}")
-def order_info(order_id: str):
+def order_info(request: Request, order_id: str):
     o = metro.ORDERS.get(order_id)
     if not o:
         raise HTTPException(404, "no such order")
     t = o["trip"]
     return {"id": o["id"], "status": o["status"], "from": t["from"], "to": t["to"], "from_mr": t.get("from_mr"),
             "to_mr": t.get("to_mr"), "passengers": o["passengers"], "fare_inr": t["fare_inr"],
-            "total_inr": o["total_inr"], "tickets": [x["id"] for x in o.get("tickets", [])]}
+            "total_inr": o["total_inr"], "tickets": [x["id"] for x in o.get("tickets", [])],
+            "banner": payments.banner(), "mode": payments.mode(),
+            "pay_url": payments.pay_url(o, base_url(request)) if payments.mode() == "razorpay" and o["status"] != "paid" else None}
 
 
 @router.post("/api/whatsapp/order/{order_id}/pay")
@@ -282,6 +285,47 @@ async def pay(order_id: str, request: Request):
     if not was_paid:
         await deliver(o["session"], [("Paid. Your tickets:", None)] + ticket_messages(r["tickets"], base_url(request)))
     return {"status": "paid", "tickets": [t["id"] for t in r["tickets"]]}
+
+
+async def settle_and_send(order_id, payment_id, paise, base):
+    r, first = await run_in_threadpool(payments.settle, order_id, payment_id, paise)
+    if "error" not in r and first:
+        o = metro.ORDERS[order_id]
+        await deliver(o["session"], [("Paid. Your tickets:", None)] + ticket_messages(r["tickets"], base))
+    return r
+
+
+@router.post("/api/payments/razorpay/webhook")
+async def razorpay_webhook(request: Request):
+    """Server-to-server confirmation: payment_link.paid / payment.captured, signed with RAZORPAY_WEBHOOK_SECRET."""
+    raw = await request.body()
+    secret = env("RAZORPAY_WEBHOOK_SECRET")
+    if not secret or not hmac.compare_digest(request.headers.get("x-razorpay-signature", ""), payments.hmac_hex(secret, raw)):
+        raise HTTPException(403, "bad signature")
+    ev = await request.json()
+    pl = ev.get("payload", {})
+    pay_e = pl.get("payment", {}).get("entity", {})
+    oid = pl.get("payment_link", {}).get("entity", {}).get("reference_id") or (pay_e.get("notes") or {}).get("order")
+    if ev.get("event") in ("payment_link.paid", "payment.captured") and oid and pay_e.get("id") \
+            and pay_e.get("status") in ("captured", "authorized"):
+        r = await settle_and_send(oid, pay_e["id"], pay_e.get("amount"), base_url(request))
+        if "error" in r:
+            log.warning("razorpay settle refused: %s", r["error"])
+    return {"ok": True}
+
+
+@router.get("/pay/{order_id}/done")
+async def pay_done(order_id: str, request: Request):
+    """Razorpay's redirect. Tickets only if its signed query verifies; otherwise the page just shows the order status."""
+    q = request.query_params
+    pid, link = q.get("razorpay_payment_id", ""), q.get("razorpay_payment_link_id", "")
+    msg = f"{link}|{q.get('razorpay_payment_link_reference_id', '')}|{q.get('razorpay_payment_link_status', '')}|{pid}"
+    o = metro.ORDERS.get(order_id)
+    if o and pid and payments.mode() == "razorpay" and q.get("razorpay_payment_link_reference_id") == order_id \
+            and q.get("razorpay_payment_link_status") == "paid" \
+            and hmac.compare_digest(q.get("razorpay_signature", ""), payments.hmac_hex(env("RAZORPAY_KEY_SECRET"), msg)):
+        await settle_and_send(order_id, pid, o["total_inr"] * 100, base_url(request))  # the signature covers status, not amount
+    return FileResponse(STATIC / "pay.html")
 
 
 @router.get("/api/tickets/{tid}/qr.png")
