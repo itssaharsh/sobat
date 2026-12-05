@@ -8,6 +8,7 @@ import json
 import math
 import os
 import secrets
+import threading
 import time
 from pathlib import Path
 
@@ -106,7 +107,15 @@ def quote_ticket(session, from_station, to_station, passengers=1):
             "needs_confirmation": True}
 
 
+_PAY = threading.Lock()  # /pay runs in the threadpool: two taps must not issue two sets of tickets
+
+
 def pay_order(order_id, session=None):
+    with _PAY:
+        return _pay_order(order_id, session)
+
+
+def _pay_order(order_id, session=None):
     o = ORDERS.get(order_id)
     if not o:
         return {"error": "no such order"}

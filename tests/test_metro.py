@@ -29,6 +29,15 @@ def test_quote_needs_payment_then_issues_signed_tickets():
     assert metro.pay_order(q["order_id"], session="s1")["tickets"] == paid["tickets"]  # paying twice issues nothing new
 
 
+def test_concurrent_payment_issues_one_set_of_tickets():
+    from concurrent.futures import ThreadPoolExecutor
+    q = metro.quote_ticket("s2", "Aundh", "Shivajinagar", 3)
+    before = len(metro.TICKETS)
+    with ThreadPoolExecutor(8) as ex:
+        res = list(ex.map(lambda _: metro.pay_order(q["order_id"], session="s2"), range(16)))
+    assert len({tuple(t["id"] for t in r["tickets"]) for r in res}) == 1 and len(metro.TICKETS) - before == 3
+
+
 def test_blank_station_is_not_a_match():
     assert metro.find_station("  ") is None and "error" in metro.plan_trip(" ", "Aundh")
 
