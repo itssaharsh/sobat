@@ -1,14 +1,9 @@
 """Station issue pipeline: triage rules, dedupe, lifecycle, lost and found. Pure code; the model only fills the fields."""
-import base64
-import json
 import os
 import re
-import smtplib
 import time
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
 
 from . import metro
 
@@ -146,46 +141,7 @@ def manual_link(text, subject):
     return f"mailto:{AUTHORITY['email']['value']}?subject={urllib.parse.quote(subject)}&body={urllib.parse.quote(text)}"
 
 
-def _twilio_post(url, data, auth):
-    req = urllib.request.Request(url, urllib.parse.urlencode(data).encode(), method="POST")
-    req.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read())
-
-
-def _smtp_send(msg):
-    with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "587")), timeout=15) as s:
-        s.starttls()
-        if os.environ.get("SMTP_USER"):
-            s.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
-        s.send_message(msg)
-
-
-def channel():
-    c = os.environ.get("AUTHORITY_CHANNEL", "").lower()
-    return c if c in ("whatsapp", "email") else None  # default: nothing is sent automatically
-
-
 def deliver(r, base):
-    """Send through the env-selected adapter. With none selected, send nothing and return the link a human clicks."""
+    """Nothing is sent from here: it returns the prefilled link a person clicks. Real sending is app/authority.py, staff-confirmed."""
     c = complaint(r, base)
-    subject = f"Complaint {r['id']}: {r['category']} at {r['station']}"
-    ch = channel()
-    if ch == "whatsapp":  # AUTHORITY_WHATSAPP_TO must be the owner's own number in tests and demos, never the official one
-        sid, tok = os.environ["TWILIO_ACCOUNT_SID"], os.environ["TWILIO_AUTH_TOKEN"]
-        data = {"From": "whatsapp:" + os.environ["TWILIO_WHATSAPP_FROM"].removeprefix("whatsapp:"),
-                "To": "whatsapp:" + os.environ["AUTHORITY_WHATSAPP_TO"].removeprefix("whatsapp:"), "Body": c["text"]}
-        if c["fields"]["photo_url"]:
-            data["MediaUrl"] = c["fields"]["photo_url"]
-        _twilio_post(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", data, f"{sid}:{tok}")
-    elif ch == "email":
-        m = EmailMessage()
-        m["From"] = os.environ.get("SMTP_FROM", os.environ.get("SMTP_USER", "sobat@localhost"))
-        m["To"], m["Subject"] = os.environ["AUTHORITY_EMAIL_TO"], subject
-        m.set_content(c["text"])
-        _smtp_send(m)
-    else:
-        return {"sent": False, "link": manual_link(c["text"], subject), "text": c["text"]}
-    if r["status"] in FLOW[:2]:
-        advance(r, "sent_to_authority")
-    return {"sent": True, "channel": ch, "text": c["text"]}
+    return {"sent": False, "link": manual_link(c["text"], f"Complaint {r['id']}: {r['category']} at {r['station']}"), "text": c["text"]}
