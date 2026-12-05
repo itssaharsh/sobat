@@ -1,3 +1,6 @@
 /* Wallet: live state line on rider ticket cards (loaded by wallet.js). */.tk-state{margin-top:10px;padding:6px 10px;border:2px solid var(--ink);font:700 15px var(--font-body);background:var(--plate);color:var(--ink)}
 .tk-state[data-s=entered]{background:var(--pink);color:#fff}
 .tk-state[data-s=used]{background:var(--sign);color:#fff}
+
+.tk-gate { display: block; margin-top: 10px; padding: 7px 10px; border: 2px solid var(--ink); font: 700 14px var(--font-body); color: var(--ink); text-decoration: none; text-align: center; }
+.tk-gate:hover { background: var(--ink); color: #fff; }

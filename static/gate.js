@@ -12,6 +12,9 @@ fetch('/api/stations').then(r => r.json()).then(d => {
   const sel = $('#station');
   d.stations.forEach(s => sel.add(new Option(`${s.name_mr || ''} · ${s.name}`, s.name)));
   try { sel.value = localStorage.getItem('gateStation') || sel.value; } catch { }
+  const q = new URLSearchParams(location.search); // opened from a rider's ticket: prefill and check once
+  if (q.get('station')) sel.value = q.get('station');
+  if (q.get('code')) { check(q.get('code')); history.replaceState(null, '', '/gate'); }
 });
 $('#station').onchange = e => { try { localStorage.setItem('gateStation', e.target.value); } catch { } };
 document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {

@@ -91,7 +91,7 @@ function ticketHTML(t, i, n, qrSrc) {
     <div class="kick"><span>Pink Line · तिकीट ${deva(i + 1)}/${deva(n)}</span><span>QR</span></div>
     <div class="tk-route" lang="mr">${esc(t.from_mr || t.from)} → ${esc(t.to_mr || t.to)}<span>${esc(t.from)} → ${esc(t.to)}</span></div>
     <div class="tk-row"><img alt="QR ticket ${esc(t.id)}" src="${qrSrc || `/api/tickets/${encodeURIComponent(t.id)}/qr.svg`}">
-      <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div><div class="tk-id">Sandbox: not valid for travel</div></div></div></article>`;
+      <div class="tk-fare">₹${deva(t.fare_inr)}<small>एक प्रवासी · one rider</small><div class="tk-id">${esc(t.id)}</div><div class="tk-id">Sandbox: not valid for travel</div></div></div>${t.qr ? `<a class="tk-gate" target="_blank" rel="noopener" href="/gate?station=${encodeURIComponent(t.from)}&code=${encodeURIComponent(t.qr)}">गेटवर स्कॅन करा · Scan at the gate ↗</a>` : ''}</article>`;
 }
 
 function renderAction(a, { replay = false, qr = {} } = {}) {
