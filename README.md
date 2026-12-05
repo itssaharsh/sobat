@@ -23,6 +23,7 @@ Open the rider page on a phone, hold the mic and say anything. Keep /staff open 
 | Technical depth and execution (30) | One Gemini call hears the audio itself (no speech-to-text), reads a photo and picks tools by function calling; a second Gemini agent translates the guard; Gemini Live streams both ways. Eval on the live service: 13/13 typed, 8/8 spoken (see Eval) |
 | Creativity (20) | Two people, two languages, one sentence each: rider and guard never share a language and never need to |
 | Presentation (10) | The page opens on a replay of a real run; `/both` lets one person play rider and guard; slides at `/static/slides.html` |
+| WhatsApp (no app to install) | `/wa` is a chat simulator that posts to the same Twilio-format webhook as a real phone: ask for a ticket, open the sandbox pay link (`/pay/<order>`, no money moves) and the QR tickets come back on the thread. Real phone: Twilio WhatsApp Sandbox at `/api/whatsapp/webhook` |
 
 ## The problem
 
