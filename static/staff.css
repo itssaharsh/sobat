@@ -51,7 +51,7 @@ button{font:inherit;cursor:pointer}
 .counts{display:flex;gap:12px}
 .counts div{background:linear-gradient(180deg,var(--cream-hi),var(--cream));border-radius:var(--r-s);padding:8px 16px 6px;box-shadow:var(--sh-card);outline:1.5px solid rgba(255,255,255,.7);outline-offset:-5px;min-width:104px}
 .counts dt{font:700 10.5px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7b7667;white-space:nowrap}
-.counts dd{font:400 30px/1.15 var(--font-display);color:var(--blue)}
+.counts dd{font:400 30px/1.15 var(--font-display);color:var(--blue);max-width:340px}
 .counts .c-help.on dd{color:var(--pink)}.counts .c-rep.on dd{color:var(--rep)}
 /* offline */
 .offline{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 20px;border-radius:var(--r-s);font:700 14px var(--font-body);letter-spacing:.04em;color:#fff;
@@ -125,4 +125,6 @@ button{font:inherit;cursor:pointer}
 
 .typed{display:block;margin:8px auto 0;border:0;background:none;font:600 14px var(--font-body,'Mukta');color:#5d5a50;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .typed:hover{color:var(--pink,#D4137A)}
-.demo-note{font:600 13px var(--font-body,'Mukta');color:#6b6a62;margin:-4px 0 12px}
+.demo-note{font:600 13px var(--font-body,'Mukta');color:#6b6a62;margin:-4px 0 12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.demo-note label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+.demo-note select{padding:5px 10px;border-radius:16px;border:1px solid rgba(0,0,0,.12);background:var(--cream-hi);font:600 13px var(--font-body,'Mukta');color:var(--blue);max-width:340px}

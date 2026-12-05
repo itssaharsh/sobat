@@ -4,6 +4,8 @@ const ago = t => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); ret
 const isSos = h => (h.need || '').toUpperCase().startsWith('EMERGENCY');
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>';
 let STATIONS = [], board = { help: [], reports: [], tickets: {} }, sig = '';
+let ONLY = new URLSearchParams(location.search).get('station') || '';  // one station's guards, or every station
+const mine = x => !ONLY || stIndex(x.station) === stIndex(ONLY);
 
 // board station strings look like "District Court (Pink Line)": match the longest station name inside
 function stIndex(name) {
@@ -26,8 +28,8 @@ function drawPillar(p) {
 function pins() {
   const p = {};
   const add = (st, kind) => { const i = stIndex(st); if (i < 0) return; const q = p[i] ||= { kind, count: 0 }; q.count++; if (kind === 'sos') q.kind = 'sos'; else if (kind === 'help' && q.kind === 'report') q.kind = 'help'; };
-  for (const h of board.help.filter(h => h.status !== 'done')) add(h.station, isSos(h) ? 'sos' : 'help');
-  for (const r of board.reports.filter(r => r.status !== 'fixed')) add(r.station, 'report');
+  for (const h of board.help.filter(h => h.status !== 'done' && mine(h))) add(h.station, isSos(h) ? 'sos' : 'help');
+  for (const r of board.reports.filter(r => r.status !== 'fixed' && mine(r))) add(r.station, 'report');
   return p;
 }
 
@@ -68,11 +70,12 @@ const EMPTY = `<section class="empty"><div class="halo"></div><p class="kicker">
 
 function render() {
   drawPillar(pins());
-  const open = board.help.filter(h => h.status !== 'done').length, rep = board.reports.filter(r => r.status !== 'fixed').length;
+  const help = board.help.filter(mine), reports = board.reports.filter(mine);
+  const open = help.filter(h => h.status !== 'done').length, rep = reports.filter(r => r.status !== 'fixed').length;
   $('#count-help').textContent = open; $('#count-rep').textContent = rep;
   $('.c-help').classList.toggle('on', open > 0); $('.c-rep').classList.toggle('on', rep > 0);
   $('#count-tix').textContent = board.tickets.count || 0; $('#count-rev').textContent = '₹' + (board.tickets.revenue_inr || 0);
-  const items = [...board.help.map(h => ({ x: h, c: helpCard(h) })), ...board.reports.map(r => ({ x: r, c: reportCard(r) }))]
+  const items = [...help.map(h => ({ x: h, c: helpCard(h) })), ...reports.map(r => ({ x: r, c: reportCard(r) }))]
     .sort((a, b) => rank(a.x) - rank(b.x) || b.x.created - a.x.created);
   $('#queue').innerHTML = items.map(i => i.c).join('') || EMPTY;
 }
@@ -122,5 +125,9 @@ async function reply(id, { text, audio }) {
 
 (async () => {
   STATIONS = (await (await fetch('/api/stations')).json()).stations;
+  const sel = $('#only');
+  sel.insertAdjacentHTML('beforeend', STATIONS.map(s => `<option value="${esc(s.name)}">${esc(s.name_mr)} · ${esc(s.name)}</option>`).join(''));
+  sel.value = STATIONS.some(s => s.name === ONLY) ? ONLY : (ONLY = '');
+  sel.addEventListener('change', () => { ONLY = sel.value; history.replaceState(null, '', ONLY ? `?station=${encodeURIComponent(ONLY)}` : location.pathname); render(); });
   render(); poll(); setInterval(poll, 2000); setInterval(() => !recording && render(), 30000);
 })();

@@ -9,7 +9,7 @@ Tap **Live** for a hands-free conversation: Gemini Live streams audio both ways 
 ## Try it
 
 - Rider: https://sobat-1063976633663.asia-south1.run.app
-- Staff screen: https://sobat-1063976633663.asia-south1.run.app/staff
+- Staff screen: https://sobat-1063976633663.asia-south1.run.app/staff (every station), or one station's guards: https://sobat-1063976633663.asia-south1.run.app/staff?station=Aundh
 - Both at once (rider phone beside the guards' screen, for one person on a laptop): https://sobat-1063976633663.asia-south1.run.app/both
 - Code: https://github.com/itssaharsh/sobat
 
@@ -149,7 +149,7 @@ State is in memory, so keep a single instance.
 | Live train positions and next-train times | Needs the operator's feed |
 | Seat- and coach-level crowding | Needs coach sensors or CCTV |
 | Purple and Aqua lines | This build covers the Pink Line only; other lines need their own station and fare data |
-| Staff sign-in, one screen per station, and photos kept only until a request is closed | Today `/staff` is one open demo board for the whole line, so judges can watch requests land |
+| Staff sign-in, and photos kept only until a request is closed | Today `/staff` is an open demo board (filter it to one station with `?station=`), so judges can watch requests land |
 | Recordings from real riders in the eval | Today's spoken cases are synthetic voices with noise |
 | Kiosk mode and guard handsets | Built for a phone and a staff screen first; the agent and tools are the same |
 | A station "prop hunt" exploration game for first-time riders | Out of scope for a one-day build |
